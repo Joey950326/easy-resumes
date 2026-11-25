@@ -4,9 +4,9 @@
 
 **Blocked by:** 05 — Resume snapshot 客户端持久化
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] 预览仅显示 Resume document（无编辑控件）
-- [ ] 打印前应用与 legacy 等价的打印侧栏/高度处理策略
-- [ ] PDF 导出可得到可读文件，无明显全黑或空白页回归
-- [ ] 工具栏使用 shadcn 的预览/打印/导出入口均可触发上述能力
+- [x] 预览仅显示 Resume document（无编辑控件）
+- [x] 打印前应用与 legacy 等价的打印侧栏/高度处理策略
+- [x] PDF 导出可得到可读文件，无明显全黑或空白页回归
+- [x] 工具栏使用 shadcn 的预览/打印/导出入口均可触发上述能力

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { FilePenLine } from "lucide-react";
 
 import { EditorToolbar } from "@/components/editor/editor-toolbar";
+import { ResumePrintLayout } from "@/components/editor/resume-print-layout";
 import {
   ResumeEditorProvider,
   ResumeEditorView,
@@ -11,8 +12,9 @@ import { Button } from "@/components/ui/button";
 export default function EditorPage() {
   return (
     <ResumeEditorProvider>
+      <ResumePrintLayout />
       <div className="flex min-h-screen flex-col bg-[#f0f2f5]">
-        <header className="border-b border-[#ddd] bg-white shadow-sm">
+        <header className="resume-editor-chrome border-b border-[#ddd] bg-white shadow-sm">
           <div className="mx-auto flex min-h-12 max-w-[940px] flex-wrap items-center justify-between gap-3 px-4 py-2">
             <div className="flex items-center gap-2">
               <FilePenLine className="size-5 text-muted-foreground" aria-hidden />

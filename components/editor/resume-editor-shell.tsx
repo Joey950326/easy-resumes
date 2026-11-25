@@ -12,6 +12,7 @@ import {
 } from "react";
 
 import { ResumeDocument } from "@/components/resume/ResumeDocument";
+import "@/components/resume/resume-document.css";
 import { RESUME_STORAGE_KEY } from "@/lib/resume/constants";
 import { uninstallLegacyResumeGlobals } from "@/lib/resume/dom-rebind";
 import {

@@ -1,10 +1,12 @@
 "use client";
 
-import { useRef } from "react";
-import { RotateCcw, Save, Upload } from "lucide-react";
+import { useRef, useState } from "react";
+import { Eye, FileDown, Printer, RotateCcw, Save, Upload } from "lucide-react";
 
+import { ResumePreviewDialog } from "@/components/editor/resume-preview-dialog";
 import { useResumeEditorShell } from "@/components/editor/resume-editor-shell";
 import { Button } from "@/components/ui/button";
+import { exportResumePdf, printResume } from "@/lib/resume/export";
 import { RESUME_STORAGE_KEY } from "@/lib/resume/constants";
 import {
   fetchDefaultResumeSnapshot,
@@ -14,6 +16,7 @@ import {
 
 export function EditorToolbar() {
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [previewOpen, setPreviewOpen] = useState(false);
   const { applyLoadedSnapshot } = useResumeEditorShell();
 
   function handleSave() {
@@ -65,7 +68,30 @@ export function EditorToolbar() {
 
   return (
   <>
+      <ResumePreviewDialog open={previewOpen} onOpenChange={setPreviewOpen} />
       <div className="flex flex-wrap items-center gap-2">
+        <Button
+          type="button"
+          size="sm"
+          className="bg-[#3498db] hover:bg-[#2980b9]"
+          onClick={() => exportResumePdf()}
+        >
+          <FileDown className="size-4" aria-hidden />
+          导出 PDF
+        </Button>
+        <Button type="button" variant="secondary" size="sm" onClick={() => printResume()}>
+          <Printer className="size-4" aria-hidden />
+          打印 / 另存为 PDF
+        </Button>
+        <Button
+          type="button"
+          size="sm"
+          className="bg-[#8e44ad] hover:bg-[#7d3c98]"
+          onClick={() => setPreviewOpen(true)}
+        >
+          <Eye className="size-4" aria-hidden />
+          预览
+        </Button>
         <Button type="button" size="sm" className="bg-[#27ae60] hover:bg-[#219a52]" onClick={handleSave}>
           <Save className="size-4" aria-hidden />
           保存到本地

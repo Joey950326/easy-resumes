@@ -459,3 +459,118 @@
   background: rgba(26, 82, 118, 0.04);
   border-radius: 2px;
 }
+
+/* Preview clone (dialog) — strip editor chrome, parity with legacy index.html */
+.resume-preview-content .add-btn,
+.resume-preview-content .contact-tag-add,
+.resume-preview-content .add-contact-tag,
+.resume-preview-content .contact-tag-menu,
+.resume-preview-content .edit-url-hint,
+.resume-preview-content .delete-row-hint,
+.resume-preview-content .delete-job-hint,
+.resume-preview-content .delete-job-desc-hint,
+.resume-preview-content .add-job-desc-btn,
+.resume-preview-content .delete-skill-group-hint,
+.resume-preview-content #photoInput,
+.resume-preview-content .placeholder {
+  display: none !important;
+}
+
+.resume-preview-content #resume-container {
+  margin: 0;
+  max-width: none;
+  width: 100%;
+  box-shadow: none;
+}
+
+.resume-preview-content [contenteditable] {
+  outline: none !important;
+  background: transparent !important;
+}
+
+.resume-preview-content .photo-box {
+  cursor: default;
+  border-color: transparent;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 10mm;
+  }
+
+  body {
+    background: white;
+    margin: 0;
+  }
+
+  .resume-editor-chrome,
+  [data-slot="dialog-overlay"],
+  [data-slot="dialog-content"] {
+    display: none !important;
+  }
+
+  #resume-container {
+    margin: 0 !important;
+    box-shadow: none !important;
+    max-width: none !important;
+    width: 100% !important;
+    position: relative !important;
+  }
+
+  #resume-container .resume {
+    position: relative !important;
+    display: grid !important;
+    grid-template-columns: 68% 32% !important;
+    align-items: stretch !important;
+    width: 100% !important;
+    min-height: 0 !important;
+    height: auto !important;
+    break-inside: auto;
+    page-break-inside: auto;
+  }
+
+  #resume-container .resume-sidebar-bg {
+    position: fixed !important;
+    top: 0 !important;
+    right: 0 !important;
+    width: 32% !important;
+    height: 100% !important;
+    background-color: #2c3e50 !important;
+    z-index: 0 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  #resume-container .main-content,
+  #resume-container .sidebar {
+    position: relative !important;
+    z-index: 1 !important;
+  }
+
+  #resume-container .sidebar {
+    background: transparent !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  #resume-container .add-btn,
+  #resume-container .contact-tag-add,
+  #resume-container .add-contact-tag,
+  #resume-container .contact-tag-menu,
+  #resume-container .edit-url-hint,
+  #resume-container .delete-row-hint,
+  #resume-container .delete-job-hint,
+  #resume-container .delete-job-desc-hint,
+  #resume-container .delete-skill-group-hint,
+  #resume-container .add-job-desc-btn,
+  #resume-container #photoInput,
+  #resume-container .photo-box .placeholder {
+    display: none !important;
+  }
+
+  #resume-container [contenteditable] {
+    background: none !important;
+    outline: none !important;
+  }
+}
