@@ -4,10 +4,10 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] `npm run build` 静态导出成功，无简历数据相关 API
-- [ ] `/` 展示极简落地页，可导航至编辑器
-- [ ] `/editor` 路由可访问（允许仅占位 UI）
-- [ ] 与仓库既有 npm、Husky、commitlint 共存且 `prepare` 正常
-- [ ] 行为符合 ADR-0002（服务端不处理用户 JSON）
+- [x] `npm run build` 静态导出成功，无简历数据相关 API
+- [x] `/` 展示极简落地页，可导航至编辑器
+- [x] `/editor` 路由可访问（允许仅占位 UI）
+- [x] 与仓库既有 npm、Husky、commitlint 共存且 `prepare` 正常
+- [x] 行为符合 ADR-0002（服务端不处理用户 JSON）
