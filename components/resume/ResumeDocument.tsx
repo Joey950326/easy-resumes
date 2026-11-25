@@ -1,26 +1,10 @@
 "use client";
 
-import type { HTMLAttributes, ReactNode } from "react";
+import { Editable } from "@/components/resume/editable";
+import { ExperienceSection } from "@/components/resume/experience-section";
+import { SkillsSection } from "@/components/resume/skills-section";
 
 import "./resume-document.css";
-
-type EditableProps = HTMLAttributes<HTMLElement> & {
-  as?: keyof HTMLElementTagNameMap;
-  children: ReactNode;
-};
-
-function Editable({
-  as: Tag = "div",
-  children,
-  suppressContentEditableWarning = true,
-  ...props
-}: EditableProps) {
-  return (
-    <Tag contentEditable suppressContentEditableWarning={suppressContentEditableWarning} {...props}>
-      {children}
-    </Tag>
-  );
-}
 
 function GitHubIcon() {
   return (
@@ -62,115 +46,8 @@ export function ResumeDocument() {
             Shopify 开发与高并发 SaaS 架构相关技术。
           </Editable>
 
-          <div className="section-title">工作经历</div>
-          <div id="experience-list">
-            <div className="job-item">
-              <Editable className="job-date">2022/06 - 至今</Editable>
-              <div className="job-header">
-                <Editable as="span" className="job-title">
-                  高级全栈开发工程师
-                </Editable>
-                <Editable as="span" className="job-company">
-                  公司名称 - 城市
-                </Editable>
-              </div>
-              <Editable className="project-name">项目名称 - 简要描述</Editable>
-              <ul className="job-desc-list">
-                <li className="job-desc-row">
-                  <Editable as="span" className="job-desc-text">
-                    负责需求分析、技术架构设计。
-                  </Editable>
-                </li>
-                <li className="job-desc-row">
-                  <Editable as="span" className="job-desc-text">
-                    使用 Vue3 + TypeScript 进行前端开发。
-                  </Editable>
-                </li>
-                <li className="job-desc-row">
-                  <Editable as="span" className="job-desc-text">
-                    使用 Node.js / Nest.js 开发后端微服务与 API。
-                  </Editable>
-                </li>
-                <li className="job-desc-row">
-                  <Editable as="span" className="job-desc-text">
-                    数据库：PostgreSQL / Redis，完成 Docker 部署与 CI/CD。
-                  </Editable>
-                </li>
-              </ul>
-            </div>
-
-            <div className="job-item">
-              <Editable className="job-date">2018/01 - 2019/12</Editable>
-              <div className="job-header">
-                <Editable as="span" className="job-title">
-                  全栈开发工程师
-                </Editable>
-                <Editable as="span" className="job-company">
-                  公司名称 - 城市
-                </Editable>
-              </div>
-              <Editable className="project-name">项目名称</Editable>
-              <ul className="job-desc-list">
-                <li className="job-desc-row">
-                  <Editable as="span" className="job-desc-text">
-                    使用 Vue3 进行前端开发，二次封装组件库。
-                  </Editable>
-                </li>
-                <li className="job-desc-row">
-                  <Editable as="span" className="job-desc-text">
-                    后端使用 Nest.js + MongoDB + Redis。
-                  </Editable>
-                </li>
-                <li className="job-desc-row">
-                  <Editable as="span" className="job-desc-text">
-                    实现复杂权限系统。
-                  </Editable>
-                </li>
-              </ul>
-            </div>
-          </div>
-
-          <div className="section-title">专业技能</div>
-          <div id="skills">
-            <div id="skill-groups">
-              <div className="skill-group">
-                <Editable className="skill-major">前端技术</Editable>
-                <ul className="job-desc-list">
-                  <li className="job-desc-row">
-                    <Editable as="span" className="job-desc-text">
-                      Vue3 及周边：Vite、Vue-Router、Pinia、Element-Plus
-                    </Editable>
-                  </li>
-                  <li className="job-desc-row">
-                    <Editable as="span" className="job-desc-text">
-                      React 及周边：Redux、React-Router、Mobx
-                    </Editable>
-                  </li>
-                </ul>
-              </div>
-
-              <div className="skill-group">
-                <Editable className="skill-major">后端与工程</Editable>
-                <ul className="job-desc-list">
-                  <li className="job-desc-row">
-                    <Editable as="span" className="job-desc-text">
-                      Node.js、Express、Nest.js、Egg.js
-                    </Editable>
-                  </li>
-                  <li className="job-desc-row">
-                    <Editable as="span" className="job-desc-text">
-                      数据库：PostgreSQL、MongoDB、Redis
-                    </Editable>
-                  </li>
-                  <li className="job-desc-row">
-                    <Editable as="span" className="job-desc-text">
-                      其他：Docker、Git、CI/CD、RESTful API
-                    </Editable>
-                  </li>
-                </ul>
-              </div>
-            </div>
-          </div>
+          <ExperienceSection />
+          <SkillsSection />
         </div>
 
         <div className="sidebar">

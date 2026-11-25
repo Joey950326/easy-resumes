@@ -122,6 +122,65 @@
   padding-right: 24px;
 }
 
+#resume-container .delete-job-hint {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  color: #e74c3c;
+}
+
+#resume-container .delete-skill-group-hint {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  color: #e74c3c;
+}
+
+#resume-container .job-item .delete-job-desc-hint,
+#resume-container .skill-group .delete-job-desc-hint {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: #e74c3c;
+}
+
+#resume-container .row-action-hint {
+  font-size: 11px;
+  color: #aaa;
+  margin-left: 4px;
+  cursor: pointer;
+  opacity: 0.7;
+  line-height: 1;
+  user-select: none;
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+}
+
+#resume-container .row-action-hint:hover {
+  opacity: 1;
+}
+
+#resume-container .row-action-hint.delete-row-hint {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #e74c3c;
+  opacity: 0.9;
+  vertical-align: middle;
+}
+
+#resume-container .row-action-hint.delete-row-hint:hover {
+  color: #c0392b;
+  opacity: 1;
+}
+
+#resume-container .delete-minus-icon {
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+
 #resume-container .job-header {
   display: flex;
   justify-content: space-between;

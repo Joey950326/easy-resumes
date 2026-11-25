@@ -1,0 +1,101 @@
+"use client";
+
+import { useState } from "react";
+
+import { DescBlockList, type DescLine } from "@/components/resume/desc-block-list";
+import { DeleteRowHint } from "@/components/resume/delete-row-hint";
+import { Editable } from "@/components/resume/editable";
+import { nextResumeEditorId } from "@/lib/resume/editor-id";
+
+export type SkillGroupItem = {
+  id: string;
+  major: string;
+  lines: DescLine[];
+};
+
+const INITIAL_SKILL_GROUPS: SkillGroupItem[] = [
+  {
+    id: "skill-seed-1",
+    major: "前端技术",
+    lines: [
+      { id: "sk1-l1", text: "Vue3 及周边：Vite、Vue-Router、Pinia、Element-Plus" },
+      { id: "sk1-l2", text: "React 及周边：Redux、React-Router、Mobx" },
+    ],
+  },
+  {
+    id: "skill-seed-2",
+    major: "后端与工程",
+    lines: [
+      { id: "sk2-l1", text: "Node.js、Express、Nest.js、Egg.js" },
+      { id: "sk2-l2", text: "数据库：PostgreSQL、MongoDB、Redis" },
+      { id: "sk2-l3", text: "其他：Docker、Git、CI/CD、RESTful API" },
+    ],
+  },
+];
+
+function createBlankSkillGroup(): SkillGroupItem {
+  return {
+    id: nextResumeEditorId("skill"),
+    major: "专业名称",
+    lines: [{ id: nextResumeEditorId("desc"), text: "技能描述" }],
+  };
+}
+
+export function SkillsSection() {
+  const [groups, setGroups] = useState<SkillGroupItem[]>(INITIAL_SKILL_GROUPS);
+
+  function addGroup() {
+    setGroups((prev) => [...prev, createBlankSkillGroup()]);
+  }
+
+  function removeGroup(id: string) {
+    if (groups.length <= 1) {
+      window.alert("至少保留一个专业模块");
+      return;
+    }
+    setGroups((prev) => prev.filter((group) => group.id !== id));
+  }
+
+  function updateGroupLines(groupId: string, lines: DescLine[]) {
+    setGroups((prev) => prev.map((group) => (group.id === groupId ? { ...group, lines } : group)));
+  }
+
+  return (
+    <>
+      <div className="section-title">专业技能</div>
+      <div id="skills">
+        <div id="skill-groups">
+          {groups.map((group) => (
+            <div key={group.id} className="skill-group">
+              <DeleteRowHint
+                className="delete-skill-group-hint delete-row-hint row-action-hint"
+                title="删除此专业"
+                aria-label="删除此专业"
+                onClick={(ev) => {
+                  ev.stopPropagation();
+                  ev.preventDefault();
+                  removeGroup(group.id);
+                }}
+              />
+              <Editable className="skill-major">{group.major}</Editable>
+              <DescBlockList
+                lines={group.lines}
+                defaultLineText="技能描述"
+                minOneAlert="至少保留一条项目描述"
+                renderText={(line) => (
+                  <Editable as="span" className="job-desc-text" key={line.id}>
+                    {line.text}
+                  </Editable>
+                )}
+                onChange={(lines) => updateGroupLines(group.id, lines)}
+              />
+            </div>
+          ))}
+        </div>
+      </div>
+      <button type="button" className="add-btn" onClick={addGroup}>
+        + 添加专业
+      </button>
+    </>
+  );
+}
