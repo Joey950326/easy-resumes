@@ -5,6 +5,7 @@
     "prepare": "husky",
     "commitlint": "commitlint --edit",
     "dev": "next dev",
+    "build:default-resume": "node scripts/build-default-resume.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint"

@@ -1,6 +1,6 @@
 # Next.js full stack replaces Python dev server
 
-We run the app as a Next.js project with Route Handlers instead of `dev_server.py` and `python -m http.server`. Static assets and the editor are served by Next; `POST /api/resume` (and related routes) replace the Python `POST /api/resume` that wrote `resume.json`.
+We run the app as a Next.js project instead of `dev_server.py` and `python -m http.server`. The editor is served by Next in development and as a static export in production. There is no server-side résumé API: legacy `POST /api/resume` (which wrote `resume.json` on disk) was retired with the Python server (see ADR-0002).
 
 **Why:** One toolchain (npm/Husky/commitlint already in repo), no parallel Python process, and room to grow APIs later without a second server.
 

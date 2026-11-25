@@ -4,9 +4,9 @@
 
 **Blocked by:** 06 — 预览、打印与 PDF 导出
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] legacy 单页不再作为正式入口（删除或明确归档且文档不指向它）
-- [ ] Python 静态服务脚本已移除，本地仅 Next 开发/构建
-- [ ] Default resume 可由维护脚本再生成，且重置功能仍正常
-- [ ] README 或等价说明描述路由、保存/加载与部署方式（静态导出）
+- [x] legacy 单页不再作为正式入口（删除或明确归档且文档不指向它）
+- [x] Python 静态服务脚本已移除，本地仅 Next 开发/构建
+- [x] Default resume 可由维护脚本再生成，且重置功能仍正常
+- [x] README 或等价说明描述路由、保存/加载与部署方式（静态导出）

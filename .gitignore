@@ -17,6 +17,9 @@ Thumbs.db
 /build
 /dist
 
+# local résumé snapshots (download only; not synced per ADR-0002)
+/resume.json
+
 # misc
 *.pem
 
