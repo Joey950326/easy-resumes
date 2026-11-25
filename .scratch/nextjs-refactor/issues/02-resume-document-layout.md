@@ -4,9 +4,9 @@
 
 **Blocked by:** 01 — Static Next 应用与路由壳
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Resume document 视觉与 legacy 单页尽量一致（字体、栅格、间距）
-- [ ] 默认模板内容与现版语义一致（含多 Skill group 示例）
-- [ ] 用户编辑主栏/侧栏可见文本后，版式不崩
-- [ ] Editor chrome 尚未完整亦可，但不得遮挡 Resume document 阅读
+- [x] Resume document 视觉与 legacy 单页尽量一致（字体、栅格、间距）
+- [x] 默认模板内容与现版语义一致（含多 Skill group 示例）
+- [x] 用户编辑主栏/侧栏可见文本后，版式不崩
+- [x] Editor chrome 尚未完整亦可，但不得遮挡 Resume document 阅读

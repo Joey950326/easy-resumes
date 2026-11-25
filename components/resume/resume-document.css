@@ -1,0 +1,314 @@
+/* Ported from legacy index.html — Resume document only (no toolbar/preview). */
+
+#resume-container {
+  max-width: 900px;
+  margin: 20px auto;
+  background: white;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  min-height: 1000px;
+  font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+  color: #333;
+}
+
+#resume-container .resume {
+  position: relative;
+  display: grid;
+  grid-template-columns: 68% 32%;
+  align-items: stretch;
+  min-height: 1100px;
+}
+
+#resume-container .resume-sidebar-bg {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 32%;
+  background-color: #2c3e50;
+  z-index: 0;
+  pointer-events: none;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+#resume-container .main-content {
+  position: relative;
+  z-index: 1;
+  grid-column: 1;
+  min-width: 0;
+  padding: 28px 24px 28px 20px;
+  background: #fff;
+}
+
+#resume-container .sidebar {
+  position: relative;
+  z-index: 1;
+  grid-column: 2;
+  grid-row: 1;
+  align-self: stretch;
+  background: transparent !important;
+  color: #fff;
+  padding: 28px 18px;
+  box-sizing: border-box;
+}
+
+#resume-container .header-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+#resume-container .photo-box {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #e0e0e0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #ddd;
+  flex-shrink: 0;
+  position: relative;
+}
+
+#resume-container .photo-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+#resume-container .photo-box .placeholder {
+  font-size: 12px;
+  color: #888;
+  text-align: center;
+}
+
+#resume-container .name-title .name {
+  font-size: 28px;
+  font-weight: 700;
+  color: #1a5276;
+  outline: none;
+}
+
+#resume-container .name-title .title {
+  font-size: 16px;
+  color: #555;
+  margin-top: 4px;
+  outline: none;
+}
+
+#resume-container .section-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: #1a5276;
+  border-bottom: 2px solid #1a5276;
+  padding-bottom: 4px;
+  margin: 22px 0 12px 0;
+}
+
+#resume-container .self-intro {
+  font-size: 15px;
+  line-height: 1.7;
+  color: #333;
+  margin-bottom: 8px;
+  outline: none;
+}
+
+#resume-container .job-item {
+  position: relative;
+  margin-bottom: 18px;
+  padding-right: 24px;
+}
+
+#resume-container .job-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 4px;
+}
+
+#resume-container .job-title {
+  font-weight: 700;
+  font-size: 16px;
+  outline: none;
+}
+
+#resume-container .job-company {
+  color: #555;
+  font-size: 14px;
+  outline: none;
+}
+
+#resume-container .job-date {
+  color: #666;
+  font-size: 13px;
+  margin-bottom: 6px;
+  outline: none;
+}
+
+#resume-container .project-name {
+  font-weight: 600;
+  margin: 6px 0 4px 0;
+  outline: none;
+}
+
+#resume-container .job-item .job-desc-list,
+#resume-container .skill-group .job-desc-list {
+  list-style: none;
+  padding-left: 0;
+  margin: 0;
+}
+
+#resume-container .job-item .job-desc-row,
+#resume-container .skill-group .job-desc-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 4px 0;
+}
+
+#resume-container .job-item .job-desc-row::before,
+#resume-container .skill-group .job-desc-row::before {
+  content: "•";
+  flex-shrink: 0;
+  line-height: 1.5;
+  color: #333;
+}
+
+#resume-container .job-item .job-desc-text,
+#resume-container .skill-group .job-desc-text {
+  flex: 1;
+  min-width: 0;
+  outline: none;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+#resume-container .skill-group {
+  position: relative;
+  margin-bottom: 16px;
+  padding-right: 24px;
+}
+
+#resume-container .skill-major {
+  font-weight: 600;
+  font-size: 15px;
+  margin: 0 0 8px 0;
+  color: #1a5276;
+  outline: none;
+}
+
+#resume-container .sidebar h3 {
+  font-size: 18px;
+  margin: 0 0 14px 0;
+  font-weight: 700;
+}
+
+#resume-container .sidebar p {
+  margin: 8px 0;
+  font-size: 14px;
+  line-height: 1.6;
+  outline: none;
+}
+
+#resume-container .sidebar .sidebar-info-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+#resume-container .sidebar .sidebar-info-icon {
+  width: 22px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 1.6em;
+  line-height: 1;
+  font-size: 14px;
+}
+
+#resume-container .sidebar .sidebar-info-icon .contact-icon {
+  width: 16px;
+  height: 16px;
+  vertical-align: middle;
+}
+
+#resume-container .sidebar .sidebar-info-icon.linkedin-mark {
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: -0.03em;
+}
+
+#resume-container .sidebar .sidebar-info-body {
+  flex: 1;
+  min-width: 0;
+  outline: none;
+}
+
+#resume-container .sidebar .sidebar-info-row.contact-row .sidebar-info-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+#resume-container .sidebar .edu-title {
+  font-weight: 700;
+  margin-top: 10px;
+}
+
+#resume-container .sidebar a.contact-link {
+  color: #aed6f1;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+#resume-container .sidebar a.contact-link:hover {
+  color: #fff;
+  text-decoration: none;
+}
+
+#resume-container .contact-icon {
+  display: block;
+  width: 16px;
+  height: 16px;
+  color: #ecf0f1;
+  flex-shrink: 0;
+}
+
+#resume-container .sidebar .employment-status-row {
+  margin: 4px 0 10px 0;
+}
+
+#resume-container .add-btn {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 4px 10px;
+  background: #ecf0f1;
+  color: #1a5276;
+  border-radius: 4px;
+  font-size: 12px;
+  cursor: pointer;
+  border: 1px dashed #1a5276;
+  font-family: inherit;
+}
+
+#resume-container .job-item .add-job-desc-btn,
+#resume-container .skill-group .add-job-desc-btn {
+  margin-top: 6px;
+  padding: 2px 8px;
+  font-size: 11px;
+}
+
+#resume-container [contenteditable="true"] {
+  outline: none;
+}
+
+#resume-container [contenteditable="true"]:focus {
+  background: rgba(26, 82, 118, 0.04);
+  border-radius: 2px;
+}
