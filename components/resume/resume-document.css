@@ -71,6 +71,7 @@
   border: 2px solid #ddd;
   flex-shrink: 0;
   position: relative;
+  cursor: pointer;
 }
 
 #resume-container .photo-box img {
@@ -302,6 +303,11 @@
   letter-spacing: -0.03em;
 }
 
+#resume-container .sidebar .sidebar-info-icon.upwork-mark {
+  font-weight: 700;
+  font-size: 11px;
+}
+
 #resume-container .sidebar .sidebar-info-body {
   flex: 1;
   min-width: 0;
@@ -329,6 +335,88 @@
 #resume-container .sidebar a.contact-link:hover {
   color: #fff;
   text-decoration: none;
+}
+
+#resume-container .sidebar a.contact-link.contact-link-editing-url {
+  color: #fff;
+  text-decoration: none;
+  outline: 1px dashed #aed6f1;
+  outline-offset: 2px;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 2px;
+  cursor: text;
+  word-break: break-all;
+}
+
+#resume-container .edit-url-hint {
+  font-size: 11px;
+  color: #aaa;
+  margin-left: 6px;
+  cursor: pointer;
+  opacity: 0.7;
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+}
+
+#resume-container .edit-url-hint:hover {
+  opacity: 1;
+}
+
+#resume-container .contact-tag-add {
+  position: relative;
+  margin-top: 12px;
+  padding-left: 30px;
+}
+
+#resume-container .add-contact-tag {
+  display: inline-block;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-family: inherit;
+  color: #aed6f1;
+  background: transparent;
+  border: 1px dashed rgba(174, 214, 241, 0.55);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+#resume-container .add-contact-tag:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: #aed6f1;
+}
+
+#resume-container .contact-tag-menu {
+  display: none;
+  position: absolute;
+  left: 0;
+  top: calc(100% + 4px);
+  min-width: 140px;
+  margin: 0;
+  padding: 4px 0;
+  list-style: none;
+  background: #fff;
+  border-radius: 6px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+  z-index: 50;
+}
+
+#resume-container .contact-tag-menu.open {
+  display: block;
+}
+
+#resume-container .contact-tag-menu li {
+  padding: 8px 14px;
+  font-size: 13px;
+  color: #2c3e50;
+  cursor: pointer;
+}
+
+#resume-container .contact-tag-menu li:hover {
+  background: #ecf0f1;
+  color: #1a5276;
 }
 
 #resume-container .contact-icon {
