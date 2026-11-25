@@ -19,7 +19,7 @@ Static export is enabled (`output: 'export'` in `next.config.ts`):
 npm run build
 ```
 
-Production assets land in **`out/`**. Host that folder on any static file host (no Node server required for the editor).
+Production assets land in **`out/`**. Host that folder on any static file host (no Node server required for the editor). `npm start` only applies if you disable static export; for ADR-0001 deploy **`out/`**, not `next start`.
 
 ## Routes
 
@@ -34,8 +34,7 @@ There is no legacy `index.html` entry point; use the Next app only.
 
 All user résumé data stays **on the client**:
 
-- **Auto-draft:** `localStorage` (`resumeData`)
-- **Save:** downloads a JSON file (default name `resume.json`)
+- **Save:** writes `localStorage` key `resumeData` and downloads a JSON file (default name `resume.json`)
 - **Load:** file picker only — the server does not read uploads
 - **Reset:** fetches the bundled **`/default-resume.json`** static asset
 

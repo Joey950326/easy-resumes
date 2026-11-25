@@ -86,7 +86,16 @@ export function handlePhoto(input: HTMLInputElement): void {
     reader.onload = function (e) {
       const result = e.target?.result;
       if (typeof result !== "string") return;
-      const img = document.getElementById("photoImg") as HTMLImageElement | null;
+      let img = document.getElementById("photoImg") as HTMLImageElement | null;
+      if (!img) {
+        const box = document.querySelector(".photo-box");
+        if (box) {
+          img = document.createElement("img");
+          img.id = "photoImg";
+          img.alt = "";
+          box.insertBefore(img, box.firstChild);
+        }
+      }
       const ph = document.getElementById("photoPlaceholder");
       if (img) {
         img.src = result;
@@ -320,7 +329,52 @@ function ensureDescBlockControls(
   };
 }
 
+function migrateLegacySkills(): void {
+  const skills = document.getElementById("skills");
+  if (!skills || document.getElementById("skill-groups")) return;
+
+  const oldP = skills.querySelector(":scope > p");
+  const oldUl = skills.querySelector(":scope > ul");
+  if (!oldP && !oldUl) return;
+
+  const groups = document.createElement("div");
+  groups.id = "skill-groups";
+  const group = document.createElement("div");
+  group.className = "skill-group";
+
+  const major = document.createElement("div");
+  major.className = "skill-major";
+  major.contentEditable = "true";
+  major.textContent = oldP ? oldP.textContent?.trim() || "专业技能" : "专业技能";
+
+  const ul = document.createElement("ul");
+  ul.className = "job-desc-list";
+  if (oldUl) {
+    oldUl.querySelectorAll("li").forEach((li) => {
+      addJobDescRow(ul, li.textContent?.trim() || "技能描述");
+    });
+  }
+  if (!ul.querySelector(".job-desc-row")) {
+    addJobDescRow(ul, "技能描述");
+  }
+
+  group.appendChild(major);
+  group.appendChild(ul);
+  const addBtn = document.createElement("button");
+  addBtn.type = "button";
+  addBtn.className = "add-job-desc-btn add-btn";
+  addBtn.textContent = "+ 增加";
+  group.appendChild(addBtn);
+  groups.appendChild(group);
+
+  oldP?.remove();
+  oldUl?.remove();
+  skills.appendChild(groups);
+  ensureSkillGroupControls();
+}
+
 function ensureSkillGroupControls(): void {
+  migrateLegacySkills();
   const groups = document.getElementById("skill-groups");
   if (!groups) return;
 

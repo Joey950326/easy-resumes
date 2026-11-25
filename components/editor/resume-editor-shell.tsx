@@ -5,18 +5,16 @@ import {
   useCallback,
   useContext,
   useEffect,
-  useId,
   useRef,
   useState,
   type ReactNode,
 } from "react";
 
-import { ResumeDocument } from "@/components/resume/ResumeDocument";
 import "@/components/resume/resume-document.css";
 import { RESUME_STORAGE_KEY } from "@/lib/resume/constants";
-import { uninstallLegacyResumeGlobals } from "@/lib/resume/dom-rebind";
 import {
   applyResumeSnapshot,
+  fetchDefaultResumeSnapshot,
   parseResumeSnapshotJson,
   type ResumeSnapshot,
 } from "@/lib/resume/snapshot";
@@ -74,27 +72,36 @@ export function ResumeEditorProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (restorePrompted.current) return;
     restorePrompted.current = true;
-    const data = localStorage.getItem(RESUME_STORAGE_KEY);
-    if (!data) return;
 
+    let cancelled = false;
     const timer = window.setTimeout(() => {
-      if (!window.confirm("检测到上次保存的简历，是否加载？")) return;
-      try {
-        const obj = parseResumeSnapshotJson(data);
-        applyLoadedSnapshot(obj);
-      } catch {
-        /* ignore corrupt draft */
-      }
+      void (async () => {
+        const data = localStorage.getItem(RESUME_STORAGE_KEY);
+        if (data && window.confirm("检测到上次保存的简历，是否加载？")) {
+          try {
+            applyLoadedSnapshot(parseResumeSnapshotJson(data));
+            return;
+          } catch {
+            /* ignore corrupt draft */
+          }
+        }
+
+        try {
+          const defaults = await fetchDefaultResumeSnapshot();
+          if (!cancelled) applyLoadedSnapshot(defaults);
+        } catch {
+          if (!cancelled) {
+            window.alert("无法加载默认模板，请刷新页面重试");
+          }
+        }
+      })();
     }, 0);
 
-    return () => window.clearTimeout(timer);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
   }, [applyLoadedSnapshot]);
-
-  useEffect(() => {
-    if (loadedSnapshot === null) {
-      uninstallLegacyResumeGlobals();
-    }
-  }, [loadedSnapshot]);
 
   const value: ResumeEditorContextValue = {
     applyLoadedSnapshot,
@@ -109,11 +116,14 @@ export function ResumeEditorProvider({ children }: { children: ReactNode }) {
 }
 
 export function ResumeEditorView() {
-  const sessionId = useId();
   const { loadedSnapshot, mountKey } = useResumeEditorShell();
 
   if (loadedSnapshot === null) {
-    return <ResumeDocument key={`react-${sessionId}`} />;
+    return (
+      <div className="resume-loading-shell" aria-busy="true">
+        正在加载简历模板…
+      </div>
+    );
   }
   return (
     <SnapshotResumeMount key={mountKey} snapshot={loadedSnapshot} mountKey={mountKey} />
