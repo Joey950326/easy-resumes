@@ -4,10 +4,10 @@
 
 **Blocked by:** 04 — 侧栏个人信息、Contact link row 与头像
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] 保存：写入 localStorage 并触发 JSON 文件下载
-- [ ] 加载：仅本地文件选择，解析后恢复 Resume document 与头像
-- [ ] 重置：确认后加载 Default resume，清除或覆盖 localStorage 中草稿策略与产品约定一致
-- [ ] 无任何将用户 snapshot POST 到服务器的路径
-- [ ] 加载后所有编辑控件（经历、技能、链接等）重新绑定正常
+- [x] 保存：写入 localStorage 并触发 JSON 文件下载
+- [x] 加载：仅本地文件选择，解析后恢复 Resume document 与头像
+- [x] 重置：确认后加载 Default resume，清除或覆盖 localStorage 中草稿策略与产品约定一致
+- [x] 无任何将用户 snapshot POST 到服务器的路径
+- [x] 加载后所有编辑控件（经历、技能、链接等）重新绑定正常
