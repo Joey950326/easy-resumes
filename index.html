@@ -1,0 +1,1783 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>简历在线编辑器 - 本地版</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #f0f2f5; color: #333; }
+.toolbar {
+  position: sticky; top: 0; z-index: 100;
+  background: #fff; border-bottom: 1px solid #ddd;
+  padding: 12px 20px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+.toolbar button, .toolbar label {
+  padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer;
+  font-size: 14px; font-weight: 500; transition: all 0.2s;
+}
+.btn-preview { background: #8e44ad; color: white; }
+.btn-preview:hover { background: #7d3c98; }
+.btn-primary { background: #1A5276; color: white; }
+.btn-primary:hover { background: #154360; }
+.btn-secondary { background: #ecf0f1; color: #2c3e50; }
+.btn-secondary:hover { background: #d5dbdb; }
+.btn-success { background: #27ae60; color: white; }
+.btn-success:hover { background: #219a52; }
+#resume-container {
+  max-width: 900px; margin: 20px auto; background: white;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.1); min-height: 1000px;
+}
+.resume {
+  position: relative;
+  display: grid;
+  grid-template-columns: 68% 32%;
+  align-items: stretch;
+  min-height: 1100px;
+}
+.resume-sidebar-bg {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 32%;
+  background-color: #2C3E50;
+  z-index: 0;
+  pointer-events: none;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.main-content {
+  position: relative;
+  z-index: 1;
+  grid-column: 1;
+  min-width: 0;
+  padding: 28px 24px 28px 20px;
+  background: #fff;
+}
+.sidebar {
+  position: relative;
+  z-index: 1;
+  grid-column: 2;
+  grid-row: 1;
+  align-self: stretch;
+  background: transparent !important;
+  color: #fff;
+  padding: 28px 18px;
+  box-sizing: border-box;
+}
+.header-row {
+  display: flex; align-items: center; gap: 16px; margin-bottom: 24px;
+}
+.photo-box {
+  width: 80px; height: 80px; border-radius: 50%; overflow: hidden;
+  background: #e0e0e0; display: flex; align-items: center; justify-content: center;
+  cursor: pointer; border: 2px solid #ddd; flex-shrink: 0; position: relative;
+}
+.photo-box img { width: 100%; height: 100%; object-fit: cover; }
+.photo-box .placeholder { font-size: 12px; color: #888; text-align: center; }
+.name-title .name {
+  font-size: 28px; font-weight: 700; color: #1A5276; outline: none;
+}
+.name-title .title {
+  font-size: 16px; color: #555; margin-top: 4px; outline: none;
+}
+.section-title {
+  font-size: 18px; font-weight: 700; color: #1A5276;
+  border-bottom: 2px solid #1A5276; padding-bottom: 4px;
+  margin: 22px 0 12px 0;
+}
+.job-item {
+  position: relative;
+  margin-bottom: 18px;
+  padding-right: 24px;
+}
+.delete-job-hint {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  color: #e74c3c;
+}
+.job-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+.job-title { font-weight: 700; font-size: 16px; outline: none; }
+.job-company { color: #555; font-size: 14px; outline: none; }
+.job-date { color: #666; font-size: 13px; margin-bottom: 6px; outline: none; }
+.project-name { font-weight: 600; margin: 6px 0 4px 0; outline: none; }
+ul { padding-left: 18px; }
+li { margin: 4px 0; font-size: 14px; line-height: 1.5; outline: none; }
+.job-item .job-desc-list,
+.skill-group .job-desc-list {
+  list-style: none;
+  padding-left: 0;
+  margin: 0;
+}
+.job-item .job-desc-row,
+.skill-group .job-desc-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 4px 0;
+}
+.job-item .job-desc-row::before,
+.skill-group .job-desc-row::before {
+  content: '•';
+  flex-shrink: 0;
+  line-height: 1.5;
+  color: #333;
+}
+.job-item .job-desc-text,
+.skill-group .job-desc-text {
+  flex: 1;
+  min-width: 0;
+  outline: none;
+}
+.job-item .delete-job-desc-hint,
+.skill-group .delete-job-desc-hint {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: #e74c3c;
+}
+.job-item .add-job-desc-btn,
+.skill-group .add-job-desc-btn {
+  margin-top: 6px;
+  padding: 2px 8px;
+  font-size: 11px;
+}
+.skill-group {
+  position: relative;
+  margin-bottom: 16px;
+  padding-right: 24px;
+}
+.delete-skill-group-hint {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  color: #e74c3c;
+}
+.skill-major {
+  font-weight: 600;
+  font-size: 15px;
+  margin: 0 0 8px 0;
+  color: #1A5276;
+  outline: none;
+}
+.sidebar h3 { font-size: 18px; margin: 0 0 14px 0; font-weight: 700; }
+.sidebar p { margin: 8px 0; font-size: 14px; line-height: 1.6; outline: none; }
+.sidebar .sidebar-info-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 8px 0;
+}
+.sidebar .sidebar-info-icon {
+  width: 22px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 1.6em;
+  line-height: 1;
+  font-size: 14px;
+}
+.sidebar .sidebar-info-icon .contact-icon {
+  width: 16px;
+  height: 16px;
+  vertical-align: middle;
+}
+.sidebar .sidebar-info-icon.linkedin-mark {
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: -0.03em;
+}
+.sidebar .sidebar-info-icon.upwork-mark {
+  font-weight: 700;
+  font-size: 13px;
+}
+.sidebar .sidebar-info-body {
+  flex: 1;
+  min-width: 0;
+  outline: none;
+}
+.sidebar .sidebar-info-row.contact-row .sidebar-info-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.sidebar .edu-title { font-weight: 700; margin-top: 10px; }
+.sidebar a.contact-link {
+  color: #aed6f1;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.sidebar a.contact-link:hover {
+  color: #fff;
+  text-decoration: none;
+}
+.sidebar a.contact-link.contact-link-editing-url {
+  color: #fff;
+  text-decoration: none;
+  outline: 1px dashed #aed6f1;
+  outline-offset: 2px;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 2px;
+  cursor: text;
+  word-break: break-all;
+}
+.contact-icon {
+  display: block;
+  width: 16px;
+  height: 16px;
+  color: #ecf0f1;
+  flex-shrink: 0;
+}
+.sidebar .employment-status-row {
+  margin: 4px 0 10px 0;
+}
+.row-action-hint {
+  font-size: 11px;
+  color: #aaa;
+  margin-left: 4px;
+  cursor: pointer;
+  opacity: 0.7;
+  line-height: 1;
+  user-select: none;
+}
+.row-action-hint:hover { opacity: 1; }
+.row-action-hint.delete-row-hint {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #e74c3c;
+  opacity: 0.9;
+  vertical-align: middle;
+}
+.row-action-hint.delete-row-hint:hover {
+  color: #c0392b;
+  opacity: 1;
+}
+.delete-minus-icon {
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+.edit-url-hint {
+  font-size: 11px;
+  color: #aaa;
+  margin-left: 6px;
+  cursor: pointer;
+  opacity: 0.7;
+}
+.edit-url-hint:hover { opacity: 1; }
+.add-btn {
+  display: inline-block; margin-top: 8px; padding: 4px 10px;
+  background: #ecf0f1; color: #1A5276; border-radius: 4px;
+  font-size: 12px; cursor: pointer; border: 1px dashed #1A5276;
+}
+.contact-tag-add {
+  position: relative;
+  margin-top: 12px;
+  padding-left: 30px;
+}
+.add-contact-tag {
+  display: inline-block;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-family: inherit;
+  color: #aed6f1;
+  background: transparent;
+  border: 1px dashed rgba(174, 214, 241, 0.55);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+.add-contact-tag:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: #aed6f1;
+}
+.contact-tag-menu {
+  display: none;
+  position: absolute;
+  left: 0;
+  top: calc(100% + 4px);
+  min-width: 140px;
+  margin: 0;
+  padding: 4px 0;
+  list-style: none;
+  background: #fff;
+  border-radius: 6px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+  z-index: 50;
+}
+.contact-tag-menu.open { display: block; }
+.contact-tag-menu li {
+  padding: 8px 14px;
+  font-size: 13px;
+  color: #2c3e50;
+  cursor: pointer;
+}
+.contact-tag-menu li:hover {
+  background: #ecf0f1;
+  color: #1A5276;
+}
+/* 预览模态框 */
+.preview-modal {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(0,0,0,0.75);
+  z-index: 9999;
+  overflow: auto;
+  padding: 20px;
+}
+.preview-modal.active { display: block; }
+.preview-content {
+  max-width: 900px;
+  margin: 20px auto;
+  background: white;
+  position: relative;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+}
+.preview-close {
+  position: absolute;
+  top: -40px;
+  right: 0;
+  background: white;
+  color: #333;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+}
+.preview-close:hover { background: #eee; }
+.preview-content .add-btn,
+.preview-content .contact-tag-add,
+.preview-content .add-contact-tag,
+.preview-content .contact-tag-menu,
+.preview-content .edit-url-hint,
+.preview-content .delete-row-hint,
+.preview-content .delete-job-hint,
+.preview-content .delete-job-desc-hint,
+.preview-content .add-job-desc-btn,
+.preview-content .delete-skill-group-hint,
+.preview-content #photoInput,
+.preview-content .placeholder { display: none !important; }
+.preview-content #resume-container {
+  margin: 0;
+  max-width: none;
+  width: 100%;
+  box-shadow: none;
+}
+.preview-content [contenteditable] {
+  outline: none !important;
+  background: transparent !important;
+}
+.preview-content .photo-box { cursor: default; border-color: transparent; }
+@media print {
+  @page { size: A4; margin: 10mm; }
+  body { background: white; margin: 0; }
+  .toolbar, .preview-modal { display: none !important; }
+  #resume-container {
+    margin: 0 !important;
+    box-shadow: none !important;
+    max-width: none !important;
+    width: 100% !important;
+    position: relative !important;
+  }
+  .resume {
+    position: relative !important;
+    display: grid !important;
+    grid-template-columns: 68% 32% !important;
+    align-items: stretch !important;
+    width: 100% !important;
+    min-height: 0 !important;
+    height: auto !important;
+    break-inside: auto;
+    page-break-inside: auto;
+  }
+  .resume-sidebar-bg {
+    position: fixed !important;
+    top: 0 !important;
+    right: 0 !important;
+    width: 32% !important;
+    height: 100% !important;
+    background-color: #2C3E50 !important;
+    z-index: 0 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  .main-content, .sidebar {
+    position: relative !important;
+    z-index: 1 !important;
+  }
+  .sidebar {
+    background: transparent !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  .add-btn, .contact-tag-add, .add-contact-tag, .contact-tag-menu, .edit-url-hint, .delete-row-hint, .delete-job-hint, .delete-job-desc-hint, .delete-skill-group-hint, .add-job-desc-btn, #photoInput, .photo-box .placeholder { display: none !important; }
+  [contenteditable] { background: none !important; outline: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <button class="btn-primary" onclick="exportPDF()">导出 PDF</button>
+  <button class="btn-secondary" onclick="printResume()">打印 / 另存为 PDF</button>
+  <button class="btn-preview" onclick="openPreview()">预览</button>
+  <button class="btn-success" onclick="saveLocal()">保存到本地</button>
+  <button class="btn-secondary" onclick="loadFromJsonFile()">加载</button>
+  <input type="file" id="resumeDataInput" accept=".json,application/json" style="display:none" onchange="handleResumeDataFile(this)">
+  <button class="btn-secondary" onclick="loadDefaultResume()">重置模板</button>
+  <span style="margin-left:auto; font-size:13px; color:#666;">提示：点击文字编辑 · Ctrl+点击链接在新窗口打开 · 点✏️在原字段编辑网址 · 点红色 − 删除该行</span>
+</div>
+
+<div id="resume-container">
+  <div class="resume" id="resume">
+    <div class="resume-sidebar-bg" aria-hidden="true"></div>
+    <!-- 左侧主内容 -->
+    <div class="main-content">
+      <div class="header-row">
+        <div class="photo-box" onclick="document.getElementById('photoInput').click()">
+          <img id="photoImg" src="" alt="" style="display:none;">
+          <div class="placeholder" id="photoPlaceholder">点击<br>上传<br>照片</div>
+        </div>
+        <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="handlePhoto(this)">
+        <div class="name-title">
+          <div class="name" contenteditable="true">您的姓名</div>
+          <div class="title" contenteditable="true">全栈开发工程师</div>
+        </div>
+      </div>
+
+      <div class="section-title">自我介绍</div>
+      <div class="self-intro" contenteditable="true" style="font-size:15px; line-height:1.7; color:#333; margin-bottom:8px;">
+        3年前端/全栈开发经验，熟悉 React、Node.js 技术栈。具备良好的组件化开发与性能优化能力，能够独立完成从需求到上线的完整流程。持续学习 Shopify 开发与高并发 SaaS 架构相关技术。
+      </div>
+
+      <div class="section-title">工作经历</div>
+      <div id="experience-list">
+        <div class="job-item">
+          <span class="delete-job-hint delete-row-hint row-action-hint" role="button" title="删除此工作经历" aria-label="删除此工作经历"></span>
+          <div class="job-date" contenteditable="true">2022/06 - 至今</div>
+          <div class="job-header">
+            <span class="job-title" contenteditable="true">高级全栈开发工程师</span>
+            <span class="job-company" contenteditable="true">公司名称 - 城市</span>
+          </div>
+          <div class="project-name" contenteditable="true">项目名称 - 简要描述</div>
+          <ul class="job-desc-list">
+            <li class="job-desc-row"><span class="job-desc-text" contenteditable="true">负责需求分析、技术架构设计。</span></li>
+            <li class="job-desc-row"><span class="job-desc-text" contenteditable="true">使用 Vue3 + TypeScript 进行前端开发。</span></li>
+            <li class="job-desc-row"><span class="job-desc-text" contenteditable="true">使用 Node.js / Nest.js 开发后端微服务与 API。</span></li>
+            <li class="job-desc-row"><span class="job-desc-text" contenteditable="true">数据库：PostgreSQL / Redis，完成 Docker 部署与 CI/CD。</span></li>
+          </ul>
+          <button type="button" class="add-job-desc-btn add-btn">+ 增加</button>
+        </div>
+        <div class="job-item">
+          <span class="delete-job-hint delete-row-hint row-action-hint" role="button" title="删除此工作经历" aria-label="删除此工作经历"></span>
+          <div class="job-date" contenteditable="true">2018/01 - 2019/12</div>
+          <div class="job-header">
+            <span class="job-title" contenteditable="true">全栈开发工程师</span>
+            <span class="job-company" contenteditable="true">公司名称 - 城市</span>
+          </div>
+          <div class="project-name" contenteditable="true">项目名称</div>
+          <ul class="job-desc-list">
+            <li class="job-desc-row"><span class="job-desc-text" contenteditable="true">使用 Vue3 进行前端开发，二次封装组件库。</span></li>
+            <li class="job-desc-row"><span class="job-desc-text" contenteditable="true">后端使用 Nest.js + MongoDB + Redis。</span></li>
+            <li class="job-desc-row"><span class="job-desc-text" contenteditable="true">实现复杂权限系统。</span></li>
+          </ul>
+          <button type="button" class="add-job-desc-btn add-btn">+ 增加</button>
+        </div>
+      </div>
+      <div class="add-btn" onclick="addExperience()">+ 添加工作经历</div>
+
+      <div class="section-title">专业技能</div>
+      <div id="skills">
+        <div id="skill-groups">
+          <div class="skill-group">
+            <span class="delete-skill-group-hint delete-row-hint row-action-hint" role="button" title="删除此专业" aria-label="删除此专业"></span>
+            <div class="skill-major" contenteditable="true">前端技术</div>
+            <ul class="job-desc-list">
+              <li class="job-desc-row"><span class="job-desc-text" contenteditable="true">Vue3 及周边：Vite、Vue-Router、Pinia、Element-Plus</span></li>
+              <li class="job-desc-row"><span class="job-desc-text" contenteditable="true">React 及周边：Redux、React-Router、Mobx</span></li>
+            </ul>
+            <button type="button" class="add-job-desc-btn add-btn">+ 增加</button>
+          </div>
+          <div class="skill-group">
+            <span class="delete-skill-group-hint delete-row-hint row-action-hint" role="button" title="删除此专业" aria-label="删除此专业"></span>
+            <div class="skill-major" contenteditable="true">后端与工程</div>
+            <ul class="job-desc-list">
+              <li class="job-desc-row"><span class="job-desc-text" contenteditable="true">Node.js、Express、Nest.js、Egg.js</span></li>
+              <li class="job-desc-row"><span class="job-desc-text" contenteditable="true">数据库：PostgreSQL、MongoDB、Redis</span></li>
+              <li class="job-desc-row"><span class="job-desc-text" contenteditable="true">其他：Docker、Git、CI/CD、RESTful API</span></li>
+            </ul>
+            <button type="button" class="add-job-desc-btn add-btn">+ 增加</button>
+          </div>
+        </div>
+      </div>
+      <div class="add-btn" onclick="addSkillGroup()">+ 添加专业</div>
+    </div>
+
+    <!-- 右侧侧边栏 -->
+    <div class="sidebar">
+      <h3>个人信息</h3>
+      <p class="sidebar-info-row" id="sidebar-location">
+        <span class="sidebar-info-icon" aria-hidden="true">📍</span>
+        <span class="sidebar-info-body" contenteditable="true">上海</span>
+      </p>
+      <p class="sidebar-info-row employment-status-row">
+        <span class="sidebar-info-icon" aria-hidden="true">👤</span>
+        <span class="sidebar-info-body" id="employmentStatusTag" contenteditable="true" spellcheck="false">在职</span>
+      </p>
+      <p class="sidebar-info-row contact-row" data-no-delete="true">
+        <span class="sidebar-info-icon" aria-hidden="true">✉️</span>
+        <span class="sidebar-info-body">
+          <a href="mailto:your.email@gmail.com" class="contact-link" contenteditable="true" data-type="email" target="_blank">your.email@gmail.com</a>
+        </span>
+      </p>
+      <p class="sidebar-info-row">
+        <span class="sidebar-info-icon" aria-hidden="true">📞</span>
+        <span class="sidebar-info-body" contenteditable="true">138****1234</span>
+      </p>
+      <div id="contact-link-rows">
+        <p class="sidebar-info-row contact-row">
+          <span class="sidebar-info-icon" aria-hidden="true">🌐</span>
+          <span class="sidebar-info-body">
+            <a href="https://yourwebsite.com" class="contact-link" contenteditable="true" target="_blank" rel="noopener noreferrer">个人网站</a>
+          </span>
+        </p>
+        <p class="sidebar-info-row contact-row">
+          <span class="sidebar-info-icon" aria-hidden="true">
+            <svg class="contact-icon" viewBox="0 0 16 16" width="16" height="16" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.13-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.54.82 1.25.82 2.13 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+          </span>
+          <span class="sidebar-info-body">
+            <a href="https://github.com/yourname" class="contact-link" contenteditable="true" target="_blank" rel="noopener noreferrer">GitHub</a>
+          </span>
+        </p>
+        <p class="sidebar-info-row contact-row">
+          <span class="sidebar-info-icon linkedin-mark" aria-hidden="true">in</span>
+          <span class="sidebar-info-body">
+            <a href="https://linkedin.com/in/yourname" class="contact-link" contenteditable="true" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+          </span>
+        </p>
+      </div>
+      <div class="contact-tag-add" id="contactTagAdd">
+        <button type="button" class="add-contact-tag" id="addContactTagBtn" aria-expanded="false" aria-haspopup="true">+ 增加标签</button>
+        <ul class="contact-tag-menu" id="contactTagMenu" role="menu">
+          <li role="menuitem" data-preset="website">个人网站</li>
+          <li role="menuitem" data-preset="github">github</li>
+          <li role="menuitem" data-preset="leetcode">leetcode</li>
+          <li role="menuitem" data-preset="linkedin">Linkedin</li>
+          <li role="menuitem" data-preset="upwork">upwork</li>
+          <li role="menuitem" data-preset="custom">自定义</li>
+        </ul>
+      </div>
+
+      <h3 style="margin-top:28px;">教育经历</h3>
+      <p class="edu-title" contenteditable="true">学士</p>
+      <p contenteditable="true">大学名称  计算机科学与技术</p>
+      <p contenteditable="true" style="color:#ddd;">2006/09 - 2010/07</p>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<div id="previewModal" class="preview-modal">
+  <div class="preview-content" id="previewContent"></div>
+  <button class="preview-close" onclick="closePreview()">关闭预览</button>
+</div>
+<script>
+function handlePhoto(input) {
+  if (input.files && input.files[0]) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const img = document.getElementById('photoImg');
+      img.src = e.target.result;
+      img.style.display = 'block';
+      document.getElementById('photoPlaceholder').style.display = 'none';
+    };
+    reader.readAsDataURL(input.files[0]);
+  }
+}
+
+function addExperience() {
+  const list = document.getElementById('experience-list');
+  const div = document.createElement('div');
+  div.className = 'job-item';
+  div.innerHTML = `
+    <span class="delete-job-hint delete-row-hint row-action-hint" role="button" title="删除此工作经历" aria-label="删除此工作经历"></span>
+    <div class="job-date" contenteditable="true">开始时间 - 结束时间</div>
+    <div class="job-header">
+      <span class="job-title" contenteditable="true">职位名称</span>
+      <span class="job-company" contenteditable="true">公司名称 - 城市</span>
+    </div>
+    <div class="project-name" contenteditable="true">项目名称</div>
+    <ul class="job-desc-list">
+      <li class="job-desc-row"><span class="job-desc-text" contenteditable="true">工作内容描述 1</span></li>
+      <li class="job-desc-row"><span class="job-desc-text" contenteditable="true">工作内容描述 2</span></li>
+    </ul>
+    <button type="button" class="add-job-desc-btn add-btn">+ 增加</button>
+  `;
+  list.appendChild(div);
+  ensureExperienceDeleteHints();
+  ensureJobDescControls();
+}
+
+function bindDeleteJobHint(del, item) {
+  setDeleteRowIcon(del);
+  del.title = '删除此工作经历';
+  del.setAttribute('role', 'button');
+  del.setAttribute('aria-label', '删除此工作经历');
+  del.onclick = function(ev) {
+    ev.stopPropagation();
+    ev.preventDefault();
+    const list = document.getElementById('experience-list');
+    if (!list) return;
+    if (list.querySelectorAll('.job-item').length <= 1) {
+      alert('至少保留一条工作经历');
+      return;
+    }
+    item.remove();
+  };
+}
+
+function ensureExperienceDeleteHints() {
+  document.querySelectorAll('#experience-list .job-item').forEach(function(item) {
+    let del = item.querySelector('.delete-job-hint');
+    if (!del) {
+      del = document.createElement('span');
+      del.className = 'delete-job-hint delete-row-hint row-action-hint';
+      item.insertBefore(del, item.firstChild);
+    }
+    bindDeleteJobHint(del, item);
+  });
+}
+
+function addJobDescRow(ul, text) {
+  const li = document.createElement('li');
+  li.className = 'job-desc-row';
+  const span = document.createElement('span');
+  span.className = 'job-desc-text';
+  span.contentEditable = 'true';
+  span.textContent = text || '工作内容描述';
+  li.appendChild(span);
+  ul.appendChild(li);
+}
+
+function bindDeleteJobDescHint(del, row, ul) {
+  setDeleteRowIcon(del);
+  del.title = '删除此行描述';
+  del.setAttribute('role', 'button');
+  del.setAttribute('aria-label', '删除此行描述');
+  del.onclick = function(ev) {
+    ev.stopPropagation();
+    ev.preventDefault();
+    if (ul.querySelectorAll('.job-desc-row').length <= 1) {
+      alert('至少保留一条项目描述');
+      return;
+    }
+    row.remove();
+  };
+}
+
+function normalizeJobDescList(ul) {
+  if (!ul) return;
+  ul.classList.add('job-desc-list');
+  Array.from(ul.children).forEach(function(li) {
+    if (li.classList.contains('job-desc-row')) return;
+    const text = li.textContent.trim() || '工作内容描述';
+    li.className = 'job-desc-row';
+    li.innerHTML = '';
+    const span = document.createElement('span');
+    span.className = 'job-desc-text';
+    span.contentEditable = 'true';
+    span.textContent = text;
+    li.appendChild(span);
+  });
+}
+
+function ensureJobDescControls() {
+  document.querySelectorAll('#experience-list .job-item').forEach(function(jobItem) {
+    let ul = jobItem.querySelector('ul');
+    if (!ul) {
+      ul = document.createElement('ul');
+      ul.className = 'job-desc-list';
+      const addBtnRef = jobItem.querySelector('.add-job-desc-btn');
+      if (addBtnRef) jobItem.insertBefore(ul, addBtnRef);
+      else jobItem.appendChild(ul);
+    }
+    normalizeJobDescList(ul);
+    if (!ul.querySelector('.job-desc-row')) {
+      addJobDescRow(ul, '工作内容描述');
+    }
+
+    ul.querySelectorAll('.job-desc-row').forEach(function(row) {
+      let del = row.querySelector('.delete-job-desc-hint');
+      if (!del) {
+        del = document.createElement('span');
+        del.className = 'delete-job-desc-hint delete-row-hint row-action-hint';
+        row.appendChild(del);
+      }
+      bindDeleteJobDescHint(del, row, ul);
+    });
+
+    let addBtn = jobItem.querySelector('.add-job-desc-btn');
+    if (!addBtn) {
+      addBtn = document.createElement('button');
+      addBtn.type = 'button';
+      addBtn.className = 'add-job-desc-btn add-btn';
+      addBtn.textContent = '+ 增加';
+      jobItem.appendChild(addBtn);
+    }
+    addBtn.textContent = '+ 增加';
+    addBtn.onclick = function(ev) {
+      ev.preventDefault();
+      addJobDescRow(ul, '工作内容描述');
+      ensureJobDescControls();
+    };
+  });
+}
+
+function bindDeleteSkillGroupHint(del, group) {
+  setDeleteRowIcon(del);
+  del.title = '删除此专业';
+  del.setAttribute('role', 'button');
+  del.setAttribute('aria-label', '删除此专业');
+  del.onclick = function(ev) {
+    ev.stopPropagation();
+    ev.preventDefault();
+    const groups = document.getElementById('skill-groups');
+    if (!groups || groups.querySelectorAll('.skill-group').length <= 1) {
+      alert('至少保留一个专业模块');
+      return;
+    }
+    group.remove();
+  };
+}
+
+function migrateLegacySkills() {
+  const skills = document.getElementById('skills');
+  if (!skills || document.getElementById('skill-groups')) return;
+
+  const oldP = skills.querySelector(':scope > p');
+  const oldUl = skills.querySelector(':scope > ul');
+  if (!oldP && !oldUl) return;
+
+  const groups = document.createElement('div');
+  groups.id = 'skill-groups';
+  const group = document.createElement('div');
+  group.className = 'skill-group';
+
+  const major = document.createElement('div');
+  major.className = 'skill-major';
+  major.contentEditable = 'true';
+  major.textContent = oldP ? oldP.textContent.trim() : '专业技能';
+
+  const ul = document.createElement('ul');
+  ul.className = 'job-desc-list';
+  if (oldUl) {
+    oldUl.querySelectorAll('li').forEach(function(li) {
+      addJobDescRow(ul, li.textContent.trim() || '技能描述');
+    });
+  }
+  if (!ul.querySelector('.job-desc-row')) {
+    addJobDescRow(ul, '技能描述');
+  }
+
+  group.appendChild(major);
+  group.appendChild(ul);
+  const addBtn = document.createElement('button');
+  addBtn.type = 'button';
+  addBtn.className = 'add-job-desc-btn add-btn';
+  addBtn.textContent = '+ 增加';
+  group.appendChild(addBtn);
+  groups.appendChild(group);
+
+  if (oldP) oldP.remove();
+  if (oldUl) oldUl.remove();
+  skills.appendChild(groups);
+}
+
+function ensureDescBlockControls(block, options) {
+  const deleteGroupSelector = options.deleteGroupHint;
+  const onDeleteGroup = options.onDeleteGroup;
+
+  let groupDel = block.querySelector(deleteGroupSelector);
+  if (groupDel) {
+    onDeleteGroup(groupDel, block);
+  }
+
+  let ul = block.querySelector('ul.job-desc-list');
+  if (!ul) {
+    ul = document.createElement('ul');
+    ul.className = 'job-desc-list';
+    const addBtnRef = block.querySelector('.add-job-desc-btn');
+    if (addBtnRef) block.insertBefore(ul, addBtnRef);
+    else block.appendChild(ul);
+  }
+  normalizeJobDescList(ul);
+  if (!ul.querySelector('.job-desc-row')) {
+    addJobDescRow(ul, options.defaultLineText || '描述');
+  }
+
+  ul.querySelectorAll('.job-desc-row').forEach(function(row) {
+    let del = row.querySelector('.delete-job-desc-hint');
+    if (!del) {
+      del = document.createElement('span');
+      del.className = 'delete-job-desc-hint delete-row-hint row-action-hint';
+      row.appendChild(del);
+    }
+    bindDeleteJobDescHint(del, row, ul);
+  });
+
+  let addBtn = block.querySelector('.add-job-desc-btn');
+  if (!addBtn) {
+    addBtn = document.createElement('button');
+    addBtn.type = 'button';
+    addBtn.className = 'add-job-desc-btn add-btn';
+    addBtn.textContent = '+ 增加';
+    block.appendChild(addBtn);
+  }
+  addBtn.textContent = '+ 增加';
+  addBtn.onclick = function(ev) {
+    ev.preventDefault();
+    addJobDescRow(ul, options.defaultLineText || '描述');
+    options.afterLineAdd();
+  };
+}
+
+function ensureSkillGroupControls() {
+  migrateLegacySkills();
+  const groups = document.getElementById('skill-groups');
+  if (!groups) return;
+
+  groups.querySelectorAll('.skill-group').forEach(function(group) {
+    let major = group.querySelector('.skill-major');
+    if (!major) {
+      major = document.createElement('div');
+      major.className = 'skill-major';
+      major.contentEditable = 'true';
+      major.textContent = '专业名称';
+      const ul = group.querySelector('ul');
+      if (ul) group.insertBefore(major, ul);
+      else group.insertBefore(major, group.firstChild);
+    }
+
+    let groupDel = group.querySelector('.delete-skill-group-hint');
+    if (!groupDel) {
+      groupDel = document.createElement('span');
+      groupDel.className = 'delete-skill-group-hint delete-row-hint row-action-hint';
+      group.insertBefore(groupDel, group.firstChild);
+    }
+    ensureDescBlockControls(group, {
+      deleteGroupHint: '.delete-skill-group-hint',
+      onDeleteGroup: bindDeleteSkillGroupHint,
+      defaultLineText: '技能描述',
+      afterLineAdd: ensureSkillGroupControls
+    });
+  });
+}
+
+function addSkillGroup() {
+  const groups = document.getElementById('skill-groups');
+  if (!groups) return;
+  const div = document.createElement('div');
+  div.className = 'skill-group';
+  div.innerHTML = `
+    <span class="delete-skill-group-hint delete-row-hint row-action-hint" role="button" title="删除此专业" aria-label="删除此专业"></span>
+    <div class="skill-major" contenteditable="true">专业名称</div>
+    <ul class="job-desc-list">
+      <li class="job-desc-row"><span class="job-desc-text" contenteditable="true">技能描述</span></li>
+    </ul>
+    <button type="button" class="add-job-desc-btn add-btn">+ 增加</button>
+  `;
+  groups.appendChild(div);
+  ensureSkillGroupControls();
+}
+
+const RESUME_JSON_FILENAME = 'resume.json';
+
+function getResumeSnapshot() {
+  return {
+    version: 1,
+    savedAt: new Date().toISOString(),
+    html: document.getElementById('resume').innerHTML,
+    photo: document.getElementById('photoImg').src || ''
+  };
+}
+
+function applyResumeSnapshot(obj) {
+  if (!obj || typeof obj.html !== 'string' || !obj.html.trim()) {
+    alert('无效的简历 JSON：缺少 html 内容');
+    return false;
+  }
+  document.getElementById('resume').innerHTML = obj.html;
+  const img = document.getElementById('photoImg');
+  const ph = document.getElementById('photoPlaceholder');
+  if (obj.photo && obj.photo.startsWith('data:') && img) {
+    img.src = obj.photo;
+    img.style.display = 'block';
+    if (ph) ph.style.display = 'none';
+  } else if (img && ph && !img.src) {
+    img.style.display = 'none';
+    ph.style.display = '';
+  }
+  rebindResumeAfterLoad();
+  return true;
+}
+
+function rebindResumeAfterLoad() {
+  const photoBox = document.querySelector('.photo-box');
+  if (photoBox) photoBox.onclick = () => document.getElementById('photoInput').click();
+  setTimeout(function() {
+    ensureSidebarBackground(document.getElementById('resume'));
+    ensureEmploymentStatusTag();
+    initContactTagAdd();
+    addLinkHints();
+    ensureExperienceDeleteHints();
+    ensureJobDescControls();
+    ensureSkillGroupControls();
+  }, 100);
+}
+
+function downloadResumeJson(jsonText) {
+  const blob = new Blob([jsonText], { type: 'application/json;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = RESUME_JSON_FILENAME;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function() { URL.revokeObjectURL(a.href); }, 0);
+}
+
+async function saveLocal() {
+  const data = getResumeSnapshot();
+  const jsonText = JSON.stringify(data, null, 2);
+  localStorage.setItem('resumeData', jsonText);
+
+  let wroteProjectFile = false;
+  try {
+    const res = await fetch('/api/resume', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json;charset=utf-8' },
+      body: jsonText
+    });
+    wroteProjectFile = res.ok;
+  } catch (e) {
+    wroteProjectFile = false;
+  }
+
+  if (!wroteProjectFile) {
+    downloadResumeJson(jsonText);
+  }
+
+  if (wroteProjectFile) {
+    alert('已保存到浏览器本地存储，并写入项目 resume.json');
+  } else {
+    alert('已保存到浏览器本地存储。未检测到 dev_server：已下载 resume.json，请保存到项目目录；或使用 python dev_server.py 启动以自动写入。');
+  }
+}
+
+function loadFromJsonFile() {
+  const input = document.getElementById('resumeDataInput');
+  if (input) input.click();
+}
+
+function handleResumeDataFile(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const obj = JSON.parse(e.target.result);
+      if (applyResumeSnapshot(obj)) {
+        localStorage.setItem('resumeData', JSON.stringify(obj));
+        alert('已从 JSON 文件加载');
+      }
+    } catch (err) {
+      alert('无法解析 JSON：' + (err && err.message ? err.message : String(err)));
+    }
+    input.value = '';
+  };
+  reader.onerror = function() {
+    alert('读取文件失败');
+    input.value = '';
+  };
+  reader.readAsText(file, 'UTF-8');
+}
+
+function loadLocal() {
+  const data = localStorage.getItem('resumeData');
+  if (!data) { alert('没有找到已保存的内容'); return; }
+  const obj = JSON.parse(data);
+  if (applyResumeSnapshot(obj)) {
+    alert('已加载浏览器本地存储中的简历');
+  }
+}
+
+const DEFAULT_RESUME_JSON = 'default-resume.json';
+
+async function loadDefaultResume() {
+  if (!confirm('确定要加载默认模板吗？当前未保存的内容将丢失。')) return;
+  try {
+    const res = await fetch(DEFAULT_RESUME_JSON, { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const obj = await res.json();
+    if (applyResumeSnapshot(obj)) {
+      localStorage.removeItem('resumeData');
+      alert('已加载默认模板（' + DEFAULT_RESUME_JSON + '）');
+    }
+  } catch (err) {
+    alert('无法加载 ' + DEFAULT_RESUME_JSON + '。请使用 python dev_server.py 打开页面，或将默认 JSON 放在与 index.html 同目录。');
+  }
+}
+
+const EDITOR_ONLY_SELECTOR = '.add-btn, .add-job-desc-btn, .contact-tag-add, .contact-tag-menu, #photoInput, .edit-url-hint, .delete-row-hint, .delete-job-hint, .delete-job-desc-hint, .delete-skill-group-hint';
+
+function stripResumeEditorUI(root) {
+  if (!root) return;
+  root.querySelectorAll(EDITOR_ONLY_SELECTOR).forEach(el => el.remove());
+  root.querySelectorAll('[contenteditable]').forEach(el => el.removeAttribute('contenteditable'));
+  root.querySelectorAll('[onclick]').forEach(el => el.removeAttribute('onclick'));
+
+  const ph = root.querySelector('.photo-box .placeholder');
+  const img = root.querySelector('.photo-box img');
+  if (ph && img && img.src && img.style.display !== 'none') {
+    ph.style.display = 'none';
+  } else if (ph) {
+    ph.style.display = 'none';
+    ph.textContent = '';
+  }
+
+  const photoBox = root.querySelector('.photo-box');
+  if (photoBox) photoBox.style.cursor = 'default';
+}
+
+/** A4 可打印宽度（约 96dpi），与 68% / 32% 分栏一致，避免 html2canvas 裁切错位 */
+const PDF_PAGE_WIDTH_PX = 794;
+const PDF_MAIN_WIDTH_PX = Math.round(PDF_PAGE_WIDTH_PX * 0.68);
+const PDF_SIDEBAR_WIDTH_PX = PDF_PAGE_WIDTH_PX - PDF_MAIN_WIDTH_PX;
+const PDF_CANVAS_SCALE = 2;
+
+function ensureSidebarBackground(resume) {
+  if (!resume || resume.querySelector('.resume-sidebar-bg')) return;
+  const bg = document.createElement('div');
+  bg.className = 'resume-sidebar-bg';
+  bg.setAttribute('aria-hidden', 'true');
+  resume.insertBefore(bg, resume.firstChild);
+}
+
+function measureMainContentHeight(main) {
+  if (!main) return 0;
+  let bottom = 0;
+  for (const child of main.children) {
+    if (child.classList && child.classList.contains('add-btn')) continue;
+    const elBottom = child.offsetTop + child.offsetHeight;
+    if (elBottom > bottom) bottom = elBottom;
+  }
+  const pad = 56;
+  return Math.max(main.scrollHeight, main.offsetHeight, bottom + pad, 1100);
+}
+
+function syncSidebarBackgroundForExport(clonedDoc, totalHeight) {
+  const resume = clonedDoc.getElementById('resume');
+  const main = clonedDoc.querySelector('.main-content');
+  if (!resume || !main) return;
+
+  ensureSidebarBackground(resume);
+  const bg = resume.querySelector('.resume-sidebar-bg');
+  const sidebar = resume.querySelector('.sidebar');
+  if (!totalHeight || totalHeight < 100) {
+    totalHeight = measureMainContentHeight(main);
+  }
+
+  const heightPx = totalHeight + 'px';
+  const container = clonedDoc.getElementById('resume-container');
+
+  if (container) {
+    container.style.setProperty('height', heightPx, 'important');
+    container.style.setProperty('min-height', heightPx, 'important');
+    container.style.setProperty('overflow', 'hidden', 'important');
+  }
+
+  resume.style.setProperty('position', 'relative', 'important');
+  resume.style.setProperty('height', heightPx, 'important');
+  resume.style.setProperty('min-height', heightPx, 'important');
+
+  if (bg) {
+    bg.style.setProperty('position', 'absolute', 'important');
+    bg.style.setProperty('top', '0', 'important');
+    bg.style.setProperty('right', '0', 'important');
+    bg.style.setProperty('bottom', 'auto', 'important');
+    bg.style.setProperty('left', 'auto', 'important');
+    bg.style.setProperty('width', PDF_SIDEBAR_WIDTH_PX + 'px', 'important');
+    bg.style.setProperty('height', heightPx, 'important');
+    bg.style.setProperty('background-color', '#2C3E50', 'important');
+    bg.style.setProperty('z-index', '0', 'important');
+    bg.style.setProperty('pointer-events', 'none', 'important');
+  }
+
+  if (sidebar) {
+    sidebar.style.setProperty('position', 'relative', 'important');
+    sidebar.style.setProperty('z-index', '1', 'important');
+    sidebar.style.setProperty('background', 'transparent', 'important');
+    sidebar.style.setProperty('min-height', heightPx, 'important');
+    sidebar.style.setProperty('height', heightPx, 'important');
+  }
+}
+
+function injectResumeExportStyles(clonedDoc) {
+  const style = clonedDoc.createElement('style');
+  style.textContent = `
+    html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; color-scheme: light; }
+    .toolbar, .preview-modal { display: none !important; }
+    #resume-container {
+      margin: 0 !important;
+      padding: 0 !important;
+      max-width: none !important;
+      width: ${PDF_PAGE_WIDTH_PX}px !important;
+      box-shadow: none !important;
+      background: #fff !important;
+      overflow: hidden !important;
+    }
+    #resume, .resume {
+      position: relative !important;
+      display: grid !important;
+      grid-template-columns: ${PDF_MAIN_WIDTH_PX}px ${PDF_SIDEBAR_WIDTH_PX}px !important;
+      align-items: stretch !important;
+      width: ${PDF_PAGE_WIDTH_PX}px !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      background: #fff !important;
+      overflow: hidden !important;
+      box-sizing: border-box !important;
+    }
+    .resume-sidebar-bg {
+      position: absolute !important;
+      top: 0 !important;
+      right: 0 !important;
+      width: ${PDF_SIDEBAR_WIDTH_PX}px !important;
+      background-color: #2C3E50 !important;
+      z-index: 0 !important;
+      pointer-events: none !important;
+    }
+    .main-content {
+      grid-column: 1 !important;
+      grid-row: 1 !important;
+      width: auto !important;
+      max-width: none !important;
+      min-width: 0 !important;
+      box-sizing: border-box !important;
+      background: #fff !important;
+      color: #333 !important;
+    }
+    .sidebar {
+      position: relative !important;
+      z-index: 1 !important;
+      grid-column: 2 !important;
+      grid-row: 1 !important;
+      align-self: stretch !important;
+      width: auto !important;
+      max-width: none !important;
+      box-sizing: border-box !important;
+      background: transparent !important;
+      color: #fff !important;
+    }
+    .add-btn, .contact-tag-add, .contact-tag-menu, #photoInput,
+    .edit-url-hint, .delete-row-hint, .delete-job-hint, .delete-job-desc-hint, .delete-skill-group-hint, .add-job-desc-btn, .photo-box .placeholder { display: none !important; }
+    .photo-box { cursor: default !important; border-color: transparent !important; }
+    [contenteditable] { outline: none !important; }
+  `;
+  clonedDoc.head.appendChild(style);
+}
+
+function openPreview() {
+  const modal = document.getElementById('previewModal');
+  const content = document.getElementById('previewContent');
+  const resumeClone = document.getElementById('resume-container').cloneNode(true);
+  stripResumeEditorUI(resumeClone);
+
+  content.innerHTML = '';
+  content.appendChild(resumeClone);
+  modal.classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function closePreview() {
+  document.getElementById('previewModal').classList.remove('active');
+  document.body.style.overflow = '';
+}
+
+// 点击模态框背景关闭
+document.getElementById('previewModal').addEventListener('click', function(e) {
+  if (e.target === this) closePreview();
+});
+
+// 按 Esc 关闭预览
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') closePreview();
+});
+
+function isSidebarPixel(pixel) {
+  return pixel[3] > 200 && pixel[0] < 90 && pixel[1] < 110 && pixel[2] > pixel[0] && pixel[2] < 140;
+}
+
+function readPixel(ctx, x, y) {
+  return ctx.getImageData(x, y, 1, 1).data;
+}
+
+function isMainContentPixel(pixel) {
+  if (pixel[3] < 16) return false;
+  return pixel[0] < 248 || pixel[1] < 248 || pixel[2] < 248;
+}
+
+function findMainContentBottom(ctx, sidebarLeft, height) {
+  const xs = [
+    Math.round(sidebarLeft * 0.2),
+    Math.round(sidebarLeft * 0.45),
+    Math.max(12, sidebarLeft - 48)
+  ].filter((x, i, arr) => x > 8 && x < sidebarLeft - 8 && arr.indexOf(x) === i);
+  if (!xs.length) xs.push(Math.max(12, Math.floor(sidebarLeft / 2)));
+
+  let bottom = -1;
+  for (let y = height - 1; y >= 0; y -= 2) {
+    for (const x of xs) {
+      if (isMainContentPixel(readPixel(ctx, x, y))) {
+        bottom = y;
+        return bottom;
+      }
+    }
+  }
+  return bottom;
+}
+
+function findSidebarColumn(ctx, width, contentHeight) {
+  const y = Math.max(0, Math.min(contentHeight - 1, 120));
+  let left = -1;
+  for (let x = Math.floor(width * 0.45); x < width; x++) {
+    if (isSidebarPixel(readPixel(ctx, x, y))) {
+      left = x;
+      break;
+    }
+  }
+  if (left < 0) left = Math.round(width * PDF_MAIN_WIDTH_PX / PDF_PAGE_WIDTH_PX);
+
+  const probeX = Math.min(width - 4, left + 24);
+  let bottom = -1;
+  for (let row = contentHeight - 1; row >= 0; row--) {
+    if (isSidebarPixel(readPixel(ctx, probeX, row))) {
+      bottom = row;
+      break;
+    }
+  }
+  const color = readPixel(ctx, probeX, Math.min(y, contentHeight - 1));
+  return { left, bottom, color };
+}
+
+function resolvePdfCanvasHeight(canvas, mainBottom, pageCanvasHeight) {
+  const tailPad = Math.round(pageCanvasHeight * 0.03);
+  if (mainBottom < 0) {
+    return Math.min(canvas.height, pageCanvasHeight);
+  }
+  if (mainBottom + tailPad < pageCanvasHeight) {
+    return pageCanvasHeight;
+  }
+  const pages = Math.ceil((mainBottom + tailPad) / pageCanvasHeight);
+  return pages * pageCanvasHeight;
+}
+
+function extendSidebarCanvas(canvas) {
+  const pageCanvasHeight = Math.max(1, Math.floor(canvas.width * 297 / 210));
+
+  const probe = document.createElement('canvas');
+  probe.width = canvas.width;
+  probe.height = canvas.height;
+  const probeCtx = probe.getContext('2d');
+  probeCtx.drawImage(canvas, 0, 0);
+  const column = findSidebarColumn(probeCtx, canvas.width, canvas.height);
+  const left = Math.max(0, column.left);
+  const mainBottom = findMainContentBottom(probeCtx, left, canvas.height);
+  const fullHeight = resolvePdfCanvasHeight(canvas, mainBottom, pageCanvasHeight);
+  const sourceHeight = Math.min(canvas.height, fullHeight);
+
+  if (Math.abs(fullHeight - canvas.height) <= 2) {
+    return canvas;
+  }
+
+  const out = document.createElement('canvas');
+  out.width = canvas.width;
+  out.height = fullHeight;
+  const ctx = out.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, out.width, out.height);
+
+  ctx.fillStyle = column.color ? `rgb(${column.color[0]},${column.color[1]},${column.color[2]})` : '#2C3E50';
+  ctx.fillRect(left, 0, out.width - left, fullHeight);
+
+  ctx.drawImage(canvas, 0, 0, left, sourceHeight, 0, 0, left, sourceHeight);
+  const contentBottom = column.bottom >= 0 ? Math.max(0, column.bottom - 6) : sourceHeight;
+  const sidebarSrcH = Math.min(sourceHeight, contentBottom);
+  if (sidebarSrcH > 0) {
+    ctx.drawImage(
+      canvas, left, 0, canvas.width - left, sidebarSrcH,
+      left, 0, canvas.width - left, sidebarSrcH
+    );
+  }
+  return out;
+}
+
+let printLayoutRestore = null;
+
+function getPrintPageHeightPx(resume, container) {
+  const w = (resume && resume.offsetWidth) || (container && container.offsetWidth) || 0;
+  return w > 0 ? Math.ceil(w * 297 / 210) : 0;
+}
+
+/** 正文落在一页内：固定为一页高度（侧栏铺满）；否则高度随正文，不强行垫出空白页 */
+function resolvePrintDocumentHeight(main, resume, container) {
+  const contentH = measureMainContentHeight(main);
+  const pageH = getPrintPageHeightPx(resume, container);
+  const flowH = Math.max(contentH || 0, resume.scrollHeight, resume.offsetHeight);
+  if (pageH <= 0) return flowH;
+  const tailPad = Math.round(pageH * 0.03);
+  const contentBottom = contentH > 0 ? contentH : flowH;
+  if (contentBottom + tailPad < pageH) return pageH;
+  return flowH;
+}
+
+function applyPrintSidebarHeight() {
+  const resume = document.getElementById('resume');
+  const container = document.getElementById('resume-container');
+  const main = resume && resume.querySelector('.main-content');
+  if (!resume) return null;
+
+  ensureSidebarBackground(resume);
+  const bg = resume.querySelector('.resume-sidebar-bg');
+  const nodes = [resume, container, bg].filter(Boolean);
+  const snapshot = nodes.map(el => ({ el, style: el.getAttribute('style') }));
+
+  const totalH = resolvePrintDocumentHeight(main, resume, container);
+  const px = totalH + 'px';
+
+  const pageH = getPrintPageHeightPx(resume, container);
+  const singlePage = pageH > 0 && totalH <= pageH + 2;
+
+  resume.style.minHeight = px;
+  resume.style.height = 'auto';
+  if (singlePage) {
+    resume.style.maxHeight = px;
+    resume.style.overflow = 'hidden';
+  } else {
+    resume.style.removeProperty('max-height');
+    resume.style.removeProperty('overflow');
+  }
+  if (container) {
+    container.style.minHeight = px;
+    if (singlePage) {
+      container.style.maxHeight = px;
+      container.style.overflow = 'hidden';
+    } else {
+      container.style.removeProperty('max-height');
+      container.style.removeProperty('overflow');
+    }
+  }
+  if (bg) {
+    bg.style.position = 'absolute';
+    bg.style.top = '0';
+    bg.style.right = '0';
+    bg.style.bottom = 'auto';
+    bg.style.width = '32%';
+    bg.style.height = px;
+    bg.style.minHeight = px;
+  }
+
+  return function restorePrintLayout() {
+    snapshot.forEach(({ el, style }) => {
+      if (style == null) el.removeAttribute('style');
+      else el.setAttribute('style', style);
+    });
+  };
+}
+
+function printResume() {
+  if (printLayoutRestore) printLayoutRestore();
+  printLayoutRestore = applyPrintSidebarHeight();
+  window.print();
+}
+
+window.addEventListener('beforeprint', function() {
+  if (!printLayoutRestore) printLayoutRestore = applyPrintSidebarHeight();
+});
+
+window.addEventListener('afterprint', function() {
+  if (printLayoutRestore) {
+    printLayoutRestore();
+    printLayoutRestore = null;
+  }
+});
+
+function exportPDF() {
+  const element = document.getElementById('resume-container');
+  const resume = document.getElementById('resume');
+  const main = resume && resume.querySelector('.main-content');
+  if (!element || !resume) return;
+
+  const contentHeight = measureMainContentHeight(main);
+
+  const opt = {
+    margin: 0,
+    filename: '我的简历.pdf',
+    image: { type: 'jpeg', quality: 0.95 },
+    html2canvas: {
+      scale: PDF_CANVAS_SCALE,
+      useCORS: true,
+      backgroundColor: '#ffffff',
+      logging: false,
+      scrollX: 0,
+      scrollY: -window.scrollY,
+      onclone: (clonedDoc) => {
+        injectResumeExportStyles(clonedDoc);
+        clonedDoc.querySelectorAll(EDITOR_ONLY_SELECTOR).forEach(el => el.remove());
+        const container = clonedDoc.getElementById('resume-container');
+        if (container) stripResumeEditorUI(container);
+        syncSidebarBackgroundForExport(clonedDoc, contentHeight);
+      }
+    },
+    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+  };
+
+  const worker = html2pdf().set(opt).from(element).toCanvas();
+  worker.get('canvas').then(function (canvas) {
+    worker.prop.canvas = extendSidebarCanvas(canvas);
+    return worker.save();
+  }).catch(function () {
+    alert('导出失败，请重试');
+  });
+}
+
+function isPreviewContactLink(link) {
+  return link && link.closest('#previewContent');
+}
+
+// 链接处理：普通点击编辑文字，Ctrl/Cmd+点击在新窗口打开，✏️/双击在原字段编辑网址
+document.addEventListener('click', function(e) {
+  const link = e.target.closest('a.contact-link');
+  if (!link) return;
+  if (isPreviewContactLink(link)) return;
+  if (link.dataset.urlEditing === '1') return;
+
+  if (e.ctrlKey || e.metaKey) {
+    e.preventDefault();
+    const href = link.getAttribute('href');
+    if (href) {
+      window.open(href, '_blank', 'noopener,noreferrer');
+    }
+  } else {
+    e.preventDefault();
+    link.focus();
+  }
+});
+
+function finishInlineUrlEdit(link) {
+  if (!link || link.dataset.urlEditing !== '1') return;
+  const savedLabel = link.dataset.savedLabel || '';
+  let url = link.textContent.trim();
+  if (!url) {
+    url = link.getAttribute('href') || '';
+  } else {
+    link.setAttribute('href', url);
+  }
+
+  if (link.dataset.type === 'email' && /^mailto:/i.test(url)) {
+    link.textContent = url.replace(/^mailto:/i, '');
+  } else {
+    link.textContent = savedLabel || link.textContent;
+  }
+
+  link.classList.remove('contact-link-editing-url');
+  link.removeAttribute('title');
+  delete link.dataset.urlEditing;
+  delete link.dataset.savedLabel;
+}
+
+function cancelInlineUrlEdit(link) {
+  if (!link || link.dataset.urlEditing !== '1') return;
+  link.textContent = link.dataset.savedLabel || link.textContent;
+  link.classList.remove('contact-link-editing-url');
+  link.removeAttribute('title');
+  delete link.dataset.urlEditing;
+  delete link.dataset.savedLabel;
+}
+
+function startInlineUrlEdit(link) {
+  if (!link || isPreviewContactLink(link)) return;
+  if (link.dataset.urlEditing === '1') {
+    link.focus();
+    return;
+  }
+  link.dataset.urlEditing = '1';
+  link.dataset.savedLabel = link.textContent;
+  link.textContent = link.getAttribute('href') || '';
+  link.classList.add('contact-link-editing-url');
+  link.title = '编辑链接地址，Enter 确认，Esc 取消';
+  link.focus();
+  requestAnimationFrame(function() {
+    const range = document.createRange();
+    range.selectNodeContents(link);
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+  });
+}
+
+function bindContactLinkInlineEdit(link) {
+  if (!link || link.dataset.inlineUrlBound === '1') return;
+  link.dataset.inlineUrlBound = '1';
+  link.addEventListener('blur', function() {
+    if (link.dataset.urlEditing === '1') finishInlineUrlEdit(link);
+  });
+  link.addEventListener('keydown', function(e) {
+    if (link.dataset.urlEditing !== '1') return;
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      link.blur();
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      cancelInlineUrlEdit(link);
+      link.blur();
+    }
+  });
+}
+
+function bindEditUrlHint(hint, link) {
+  hint.title = '在原字段编辑网址';
+  hint.onclick = function(ev) {
+    ev.stopPropagation();
+    ev.preventDefault();
+    startInlineUrlEdit(link);
+  };
+}
+
+function bindDeleteRowHint(del, row) {
+  setDeleteRowIcon(del);
+  del.title = '删除该行';
+  del.setAttribute('role', 'button');
+  del.setAttribute('aria-label', '删除该行');
+  del.onclick = function(ev) {
+    ev.stopPropagation();
+    ev.preventDefault();
+    row.remove();
+  };
+}
+
+document.addEventListener('dblclick', function(e) {
+  const link = e.target.closest('a.contact-link');
+  if (!link) return;
+  if (isPreviewContactLink(link)) return;
+  e.preventDefault();
+  startInlineUrlEdit(link);
+});
+
+const GITHUB_MARK_ICON = '<svg class="contact-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.13-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.54.82 1.25.82 2.13 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>';
+
+const DELETE_MINUS_ICON = '<svg class="delete-minus-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.25"/><path d="M5 8h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+
+const CONTACT_TAG_PRESETS = {
+  website: { icon: '🌐', label: '个人网站', href: 'https://yourwebsite.com' },
+  github: { iconHtml: GITHUB_MARK_ICON, label: 'GitHub', href: 'https://github.com/yourname' },
+  leetcode: { icon: '💻', label: 'LeetCode', href: 'https://leetcode.com/u/yourname' },
+  linkedin: { iconClass: 'linkedin-mark', iconText: 'in', label: 'LinkedIn', href: 'https://linkedin.com/in/yourname' },
+  upwork: { iconClass: 'upwork-mark', iconText: 'U', label: 'Upwork', href: 'https://www.upwork.com/freelancers/~yourid' }
+};
+
+function createContactLinkRow(preset) {
+  const row = document.createElement('p');
+  row.className = 'sidebar-info-row contact-row';
+  const iconSlot = document.createElement('span');
+  iconSlot.className = 'sidebar-info-icon';
+  if (preset.iconClass) iconSlot.classList.add(preset.iconClass);
+  if (preset.iconHtml) {
+    iconSlot.innerHTML = preset.iconHtml;
+  } else {
+    iconSlot.textContent = preset.iconText || preset.icon || '';
+  }
+  const body = document.createElement('span');
+  body.className = 'sidebar-info-body';
+  const link = document.createElement('a');
+  link.href = preset.href;
+  link.className = 'contact-link';
+  link.contentEditable = 'true';
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  link.textContent = preset.label;
+  body.appendChild(link);
+  row.appendChild(iconSlot);
+  row.appendChild(body);
+  return row;
+}
+
+function closeContactTagMenu() {
+  const menu = document.getElementById('contactTagMenu');
+  const btn = document.getElementById('addContactTagBtn');
+  if (menu) menu.classList.remove('open');
+  if (btn) btn.setAttribute('aria-expanded', 'false');
+}
+
+function toggleContactTagMenu() {
+  const menu = document.getElementById('contactTagMenu');
+  const btn = document.getElementById('addContactTagBtn');
+  if (!menu || !btn) return;
+  const open = !menu.classList.contains('open');
+  if (open) menu.classList.add('open');
+  else menu.classList.remove('open');
+  btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+
+function appendContactTag(presetKey) {
+  let preset;
+  if (presetKey === 'custom') {
+    const label = prompt('显示名称：', '自定义链接');
+    if (label === null || !label.trim()) return;
+    const href = prompt('链接地址：', 'https://');
+    if (href === null || !href.trim()) return;
+    preset = { icon: '🔗', label: label.trim(), href: href.trim() };
+  } else {
+    preset = CONTACT_TAG_PRESETS[presetKey];
+    if (!preset) return;
+  }
+  const list = document.getElementById('contact-link-rows');
+  if (!list) return;
+  list.appendChild(createContactLinkRow(preset));
+  addLinkHints();
+  closeContactTagMenu();
+}
+
+let contactTagOutsideCloseBound = false;
+
+function initContactTagAdd() {
+  const btn = document.getElementById('addContactTagBtn');
+  const menu = document.getElementById('contactTagMenu');
+  if (!btn || !menu) return;
+  btn.onclick = function(ev) {
+    ev.stopPropagation();
+    toggleContactTagMenu();
+  };
+  menu.onclick = function(ev) {
+    const item = ev.target.closest('[data-preset]');
+    if (!item) return;
+    ev.stopPropagation();
+    appendContactTag(item.dataset.preset);
+  };
+  if (!contactTagOutsideCloseBound) {
+    document.addEventListener('click', function(ev) {
+      if (!ev.target.closest('#contactTagAdd')) closeContactTagMenu();
+    });
+    contactTagOutsideCloseBound = true;
+  }
+}
+
+function setDeleteRowIcon(el) {
+  el.innerHTML = DELETE_MINUS_ICON;
+}
+
+// 为链接行添加编辑、删除操作
+function bindEmploymentStatusTag() {
+  const tag = document.getElementById('employmentStatusTag');
+  if (!tag || tag.dataset.statusBound === '1') return;
+  tag.dataset.statusBound = '1';
+  tag.addEventListener('blur', function() {
+    if (!tag.textContent.trim()) tag.textContent = '在职';
+  });
+}
+
+function buildEmploymentStatusRow(text) {
+  const statusRow = document.createElement('p');
+  statusRow.className = 'sidebar-info-row employment-status-row';
+  const icon = document.createElement('span');
+  icon.className = 'sidebar-info-icon';
+  icon.setAttribute('aria-hidden', 'true');
+  icon.textContent = '👤';
+  const body = document.createElement('span');
+  body.className = 'sidebar-info-body';
+  body.id = 'employmentStatusTag';
+  body.contentEditable = 'true';
+  body.spellcheck = false;
+  body.textContent = text || '在职';
+  statusRow.append(icon, body);
+  return statusRow;
+}
+
+function ensureEmploymentStatusTag() {
+  const sidebar = document.querySelector('.sidebar');
+  const loc = document.getElementById('sidebar-location');
+  if (!sidebar || !loc) return;
+
+  let statusRow = sidebar.querySelector('.employment-status-row');
+  const legacyTag = document.getElementById('employmentStatusTag');
+  const savedText = legacyTag?.textContent?.trim() || '在职';
+
+  if (!statusRow) {
+    loc.insertAdjacentElement('afterend', buildEmploymentStatusRow(savedText));
+  } else if (!statusRow.querySelector('.sidebar-info-icon')) {
+    const text = legacyTag ? savedText : '在职';
+    const next = buildEmploymentStatusRow(text);
+    statusRow.replaceWith(next);
+  }
+
+  bindEmploymentStatusTag();
+}
+
+function addLinkHints() {
+  document.querySelectorAll('a.contact-link').forEach(link => {
+    const row = link.closest('p');
+    if (!row) return;
+    row.classList.add('contact-row', 'sidebar-info-row');
+
+    let hint = row.querySelector('.edit-url-hint');
+    if (!hint) {
+      hint = document.createElement('span');
+      hint.className = 'edit-url-hint row-action-hint';
+      hint.textContent = '✏️';
+      link.insertAdjacentElement('afterend', hint);
+    }
+    bindContactLinkInlineEdit(link);
+    bindEditUrlHint(hint, link);
+
+    const noDelete = row.dataset.noDelete === 'true' || link.dataset.type === 'email';
+    let del = row.querySelector('.delete-row-hint');
+    if (noDelete) {
+      if (del) del.remove();
+    } else {
+      if (!del) {
+        del = document.createElement('span');
+        del.className = 'delete-row-hint row-action-hint';
+        const editHint = row.querySelector('.edit-url-hint');
+        if (editHint) editHint.insertAdjacentElement('afterend', del);
+        else link.insertAdjacentElement('afterend', del);
+      }
+      bindDeleteRowHint(del, row);
+    }
+  });
+}
+
+// 页面加载后添加提示，并检查是否有保存内容
+window.addEventListener('load', function() {
+  ensureSidebarBackground(document.getElementById('resume'));
+  ensureEmploymentStatusTag();
+  initContactTagAdd();
+  addLinkHints();
+  ensureExperienceDeleteHints();
+  ensureJobDescControls();
+  ensureSkillGroupControls();
+  if (localStorage.getItem('resumeData')) {
+    if (confirm('检测到上次保存的简历，是否加载？')) {
+      loadLocal();
+    }
+  }
+});
+</script>
+</body>
+</html>
