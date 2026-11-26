@@ -6,6 +6,7 @@ import { DescBlockList, type DescLine } from "@/components/resume/desc-block-lis
 import { DeleteRowHint } from "@/components/resume/delete-row-hint";
 import { Editable } from "@/components/resume/editable";
 import { nextResumeEditorId } from "@/lib/resume/editor-id";
+import { appAlert } from "@/lib/ui/app-messages";
 
 export type SkillGroupItem = {
   id: string;
@@ -50,7 +51,7 @@ export function SkillsSection() {
 
   function removeGroup(id: string) {
     if (groups.length <= 1) {
-      window.alert("至少保留一个专业模块");
+      void appAlert("至少保留一个专业模块");
       return;
     }
     setGroups((prev) => prev.filter((group) => group.id !== id));

@@ -12,6 +12,7 @@ import {
   parseResumeSnapshotJson,
   saveResumeToLocalStorage,
 } from "@/lib/resume/snapshot";
+import { appAlert, appConfirm } from "@/lib/ui/app-messages";
 
 const ResumePreviewDialog = dynamic(
   () =>
@@ -27,7 +28,7 @@ export function EditorToolbar() {
   const { applyLoadedSnapshot } = useResumeEditorShell();
 
   function handleSave() {
-    saveResumeToLocalStorage();
+    void saveResumeToLocalStorage();
   }
 
   function handleLoadClick() {
@@ -40,35 +41,43 @@ export function EditorToolbar() {
     reader.onload = function (e) {
       const raw = e.target?.result;
       if (typeof raw !== "string") return;
-      try {
-        const obj = parseResumeSnapshotJson(raw);
-        applyLoadedSnapshot(obj);
-        localStorage.setItem(RESUME_STORAGE_KEY, JSON.stringify(obj, null, 2));
-        window.alert("已从 JSON 文件加载");
-      } catch (err) {
-        window.alert(
-          `无法解析 JSON：${err instanceof Error ? err.message : String(err)}`
-        );
-      }
+      void (async () => {
+        try {
+          const obj = parseResumeSnapshotJson(raw);
+          applyLoadedSnapshot(obj);
+          localStorage.setItem(RESUME_STORAGE_KEY, JSON.stringify(obj, null, 2));
+          await appAlert("已从 JSON 文件加载", { title: "加载成功" });
+        } catch (err) {
+          await appAlert(
+            `无法解析 JSON：${err instanceof Error ? err.message : String(err)}`,
+          );
+        }
+      })();
     };
     reader.onerror = function () {
-      window.alert("读取文件失败");
+      void appAlert("读取文件失败");
     };
     reader.readAsText(file, "UTF-8");
   }
 
   async function handleReset() {
-    if (!window.confirm("确定要加载默认模板吗？当前未保存的内容将丢失。")) {
+    if (
+      !(await appConfirm("确定要加载默认模板吗？当前未保存的内容将丢失。", {
+        title: "重置模板",
+        destructive: true,
+        confirmLabel: "加载默认模板",
+      }))
+    ) {
       return;
     }
     try {
       const obj = await fetchDefaultResumeSnapshot();
       applyLoadedSnapshot(obj);
       localStorage.removeItem(RESUME_STORAGE_KEY);
-      window.alert("已加载默认模板");
+      await appAlert("已加载默认模板", { title: "重置成功" });
     } catch (err) {
-      window.alert(
-        `无法加载默认模板：${err instanceof Error ? err.message : String(err)}`
+      await appAlert(
+        `无法加载默认模板：${err instanceof Error ? err.message : String(err)}`,
       );
     }
   }
@@ -95,13 +104,8 @@ export function EditorToolbar() {
     <>
       <ResumePreviewDialog open={previewOpen} onOpenChange={setPreviewOpen} />
       <div className="flex flex-wrap items-center gap-2">
-        <Button
-          type="button"
-          size="sm"
-          className="bg-[#3498db] hover:bg-[#2980b9]"
-          onClick={() => void handleExportPdf()}
-        >
-          <FileDown className="size-4" aria-hidden />
+        <Button type="button" size="sm" onClick={() => void handleExportPdf()}>
+          <FileDown data-icon="inline-start" aria-hidden />
           导出 PDF
         </Button>
         <Button
@@ -110,35 +114,35 @@ export function EditorToolbar() {
           size="sm"
           onClick={() => void handlePrint()}
         >
-          <Printer className="size-4" aria-hidden />
+          <Printer data-icon="inline-start" aria-hidden />
           打印 / 另存为 PDF
         </Button>
         <Button
           type="button"
+          variant="outline"
           size="sm"
-          className="bg-[#8e44ad] hover:bg-[#7d3c98]"
           onMouseEnter={preloadPreviewDialog}
           onFocus={preloadPreviewDialog}
           onClick={handlePreviewOpen}
         >
-          <Eye className="size-4" aria-hidden />
+          <Eye data-icon="inline-start" aria-hidden />
           预览
         </Button>
-        <Button
-          type="button"
-          size="sm"
-          className="bg-[#27ae60] hover:bg-[#219a52]"
-          onClick={handleSave}
-        >
-          <Save className="size-4" aria-hidden />
+        <Button type="button" size="sm" onClick={handleSave}>
+          <Save data-icon="inline-start" aria-hidden />
           保存到本地
         </Button>
         <Button type="button" variant="secondary" size="sm" onClick={handleLoadClick}>
-          <Upload className="size-4" aria-hidden />
+          <Upload data-icon="inline-start" aria-hidden />
           加载
         </Button>
-        <Button type="button" variant="secondary" size="sm" onClick={() => void handleReset()}>
-          <RotateCcw className="size-4" aria-hidden />
+        <Button
+          type="button"
+          variant="destructive"
+          size="sm"
+          onClick={() => void handleReset()}
+        >
+          <RotateCcw data-icon="inline-start" aria-hidden />
           重置模板
         </Button>
       </div>

@@ -18,6 +18,7 @@ import {
   parseResumeSnapshotJson,
   type ResumeSnapshot,
 } from "@/lib/resume/snapshot";
+import { appAlert, appConfirm } from "@/lib/ui/app-messages";
 
 type ResumeEditorContextValue = {
   applyLoadedSnapshot: (snapshot: ResumeSnapshot) => void;
@@ -79,7 +80,13 @@ export function ResumeEditorProvider({ children }: { children: ReactNode }) {
     const timer = window.setTimeout(() => {
       void (async () => {
         const data = localStorage.getItem(RESUME_STORAGE_KEY);
-        if (data && window.confirm("检测到上次保存的简历，是否加载？")) {
+        if (
+          data &&
+          (await appConfirm("检测到上次保存的简历，是否加载？", {
+            title: "恢复草稿",
+            confirmLabel: "加载",
+          }))
+        ) {
           try {
             applyLoadedSnapshot(parseResumeSnapshotJson(data));
             return;
@@ -93,7 +100,7 @@ export function ResumeEditorProvider({ children }: { children: ReactNode }) {
           if (!cancelled) applyLoadedSnapshot(defaults);
         } catch {
           if (!cancelled) {
-            window.alert("无法加载默认模板，请刷新页面重试");
+            await appAlert("无法加载默认模板，请刷新页面重试");
           }
         }
       })();

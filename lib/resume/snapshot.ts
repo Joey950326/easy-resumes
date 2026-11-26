@@ -4,6 +4,7 @@ import {
   RESUME_STORAGE_KEY,
 } from "@/lib/resume/constants";
 import { applyResumeSnapshotToDom, rebindResumeAfterLoad } from "@/lib/resume/dom-rebind";
+import { appAlert, appConfirm } from "@/lib/ui/app-messages";
 
 export type ResumeSnapshot = {
   version: number;
@@ -25,12 +26,12 @@ export function getResumeSnapshot(): ResumeSnapshot {
 
 export function applyResumeSnapshot(obj: ResumeSnapshot): boolean {
   if (!obj || typeof obj.html !== "string" || !obj.html.trim()) {
-    window.alert("无效的简历 JSON：缺少 html 内容");
+    void appAlert("无效的简历 JSON：缺少 html 内容");
     return false;
   }
   const resume = document.getElementById("resume");
   if (!resume) {
-    window.alert("未找到简历编辑区");
+    void appAlert("未找到简历编辑区");
     return false;
   }
   applyResumeSnapshotToDom(resume, obj);
@@ -49,12 +50,12 @@ export function downloadResumeJson(jsonText: string): void {
   setTimeout(() => URL.revokeObjectURL(a.href), 0);
 }
 
-export function saveResumeToLocalStorage(): void {
+export async function saveResumeToLocalStorage(): Promise<void> {
   const data = getResumeSnapshot();
   const jsonText = JSON.stringify(data, null, 2);
   localStorage.setItem(RESUME_STORAGE_KEY, jsonText);
   downloadResumeJson(jsonText);
-  window.alert("已保存到浏览器本地存储，并已下载 resume.json");
+  await appAlert("已保存到浏览器本地存储，并已下载 resume.json", { title: "保存成功" });
 }
 
 export function parseResumeSnapshotJson(raw: string): ResumeSnapshot {
@@ -70,20 +71,20 @@ export function parseResumeSnapshotJson(raw: string): ResumeSnapshot {
   };
 }
 
-export function loadResumeFromLocalStorage(): boolean {
+export async function loadResumeFromLocalStorage(): Promise<boolean> {
   const data = localStorage.getItem(RESUME_STORAGE_KEY);
   if (!data) {
-    window.alert("没有找到已保存的内容");
+    await appAlert("没有找到已保存的内容");
     return false;
   }
   try {
     const obj = parseResumeSnapshotJson(data);
     if (applyResumeSnapshot(obj)) {
-      window.alert("已加载浏览器本地存储中的简历");
+      await appAlert("已加载浏览器本地存储中的简历", { title: "加载成功" });
       return true;
     }
   } catch (err) {
-    window.alert(`无法解析 JSON：${err instanceof Error ? err.message : String(err)}`);
+    await appAlert(`无法解析 JSON：${err instanceof Error ? err.message : String(err)}`);
   }
   return false;
 }
@@ -96,19 +97,25 @@ export async function fetchDefaultResumeSnapshot(): Promise<ResumeSnapshot> {
 }
 
 export async function resetToDefaultResume(): Promise<boolean> {
-  if (!window.confirm("确定要加载默认模板吗？当前未保存的内容将丢失。")) {
+  if (
+    !(await appConfirm("确定要加载默认模板吗？当前未保存的内容将丢失。", {
+      title: "重置模板",
+      destructive: true,
+      confirmLabel: "加载默认模板",
+    }))
+  ) {
     return false;
   }
   try {
     const obj = await fetchDefaultResumeSnapshot();
     if (applyResumeSnapshot(obj)) {
       localStorage.removeItem(RESUME_STORAGE_KEY);
-      window.alert("已加载默认模板");
+      await appAlert("已加载默认模板", { title: "重置成功" });
       return true;
     }
   } catch (err) {
-    window.alert(
-      `无法加载默认模板：${err instanceof Error ? err.message : String(err)}`
+    await appAlert(
+      `无法加载默认模板：${err instanceof Error ? err.message : String(err)}`,
     );
   }
   return false;

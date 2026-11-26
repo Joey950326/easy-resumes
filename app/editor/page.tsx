@@ -9,7 +9,7 @@ const EditorPageClient = dynamic(
     })),
   {
     loading: () => (
-      <div className="flex min-h-screen items-center justify-center bg-[#f0f2f5] text-[#2c3e50]">
+      <div className="flex min-h-screen items-center justify-center bg-muted text-foreground">
         正在加载编辑器…
       </div>
     ),

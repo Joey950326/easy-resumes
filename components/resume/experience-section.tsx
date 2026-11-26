@@ -6,6 +6,7 @@ import { DescBlockList, type DescLine } from "@/components/resume/desc-block-lis
 import { DeleteRowHint } from "@/components/resume/delete-row-hint";
 import { Editable } from "@/components/resume/editable";
 import { nextResumeEditorId } from "@/lib/resume/editor-id";
+import { appAlert } from "@/lib/ui/app-messages";
 
 export type ExperienceJob = {
   id: string;
@@ -67,7 +68,7 @@ export function ExperienceSection() {
 
   function removeJob(id: string) {
     if (jobs.length <= 1) {
-      window.alert("至少保留一条工作经历");
+      void appAlert("至少保留一条工作经历");
       return;
     }
     setJobs((prev) => prev.filter((job) => job.id !== id));

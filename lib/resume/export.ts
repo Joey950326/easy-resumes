@@ -1,3 +1,5 @@
+import { appAlert } from "@/lib/ui/app-messages";
+
 /** A4 printable width (~96dpi), aligned with 68% / 32% columns for html2canvas. */
 const PDF_PAGE_WIDTH_PX = 794;
 const PDF_MAIN_WIDTH_PX = Math.round(PDF_PAGE_WIDTH_PX * 0.68);
@@ -108,7 +110,7 @@ function injectResumeExportStyles(clonedDoc: Document): void {
   const style = clonedDoc.createElement("style");
   style.textContent = `
     html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; color-scheme: light; }
-    .resume-editor-chrome, [data-slot="dialog-overlay"], [data-slot="dialog-content"] { display: none !important; }
+    .resume-editor-chrome, [data-slot="dialog-overlay"], [data-slot="dialog-content"], [data-slot="alert-dialog-overlay"], [data-slot="alert-dialog-content"] { display: none !important; }
     #resume-container {
       margin: 0 !important;
       padding: 0 !important;
@@ -445,6 +447,6 @@ export async function exportResumePdf(): Promise<void> {
       return worker.save();
     })
     .catch(() => {
-      window.alert("导出失败，请重试");
+      void appAlert("导出失败，请重试", { title: "导出 PDF" });
     });
 }

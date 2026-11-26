@@ -506,7 +506,9 @@
 
   .resume-editor-chrome,
   [data-slot="dialog-overlay"],
-  [data-slot="dialog-content"] {
+  [data-slot="dialog-content"],
+  [data-slot="alert-dialog-overlay"],
+  [data-slot="alert-dialog-content"] {
     display: none !important;
   }
 

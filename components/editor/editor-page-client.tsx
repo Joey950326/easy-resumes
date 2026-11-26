@@ -15,12 +15,12 @@ export function EditorPageClient() {
   return (
     <ResumeEditorProvider>
       <ResumePrintLayout />
-      <div className="flex min-h-screen flex-col bg-[#f0f2f5]">
-        <header className="resume-editor-chrome border-b border-[#ddd] bg-white shadow-sm">
+      <div className="flex min-h-screen flex-col bg-muted">
+        <header className="resume-editor-chrome border-b border-border bg-card shadow-sm">
           <div className="mx-auto flex min-h-12 max-w-[940px] flex-wrap items-center justify-between gap-3 px-4 py-2">
             <div className="flex items-center gap-2">
               <FilePenLine className="size-5 text-muted-foreground" aria-hidden />
-              <span className="font-semibold text-[#2c3e50]">简历编辑器</span>
+              <span className="font-semibold text-foreground">简历编辑器</span>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <EditorToolbar />

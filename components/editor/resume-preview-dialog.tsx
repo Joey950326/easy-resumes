@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { cloneResumeForPreview } from "@/lib/resume/export";
 
 type ResumePreviewDialogProps = {
@@ -27,6 +27,7 @@ export function ResumePreviewDialog({ open, onOpenChange }: ResumePreviewDialogP
         className="max-h-[calc(100vh-4rem)] overflow-y-auto"
         onOpenAutoFocus={(e) => e.preventDefault()}
       >
+        <DialogTitle className="sr-only">简历预览</DialogTitle>
         <div
           id="previewContent"
           ref={mountRef}

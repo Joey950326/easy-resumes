@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 
 import { DeleteRowHint } from "@/components/resume/delete-row-hint";
 import { nextResumeEditorId } from "@/lib/resume/editor-id";
+import { appAlert } from "@/lib/ui/app-messages";
 
 export type DescLine = {
   id: string;
@@ -31,7 +32,7 @@ export function DescBlockList({
 
   function removeLine(id: string) {
     if (lines.length <= 1) {
-      window.alert(minOneAlert);
+      void appAlert(minOneAlert);
       return;
     }
     onChange(lines.filter((line) => line.id !== id));
