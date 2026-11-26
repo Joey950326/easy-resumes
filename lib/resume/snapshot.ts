@@ -1,7 +1,7 @@
 import {
   DEFAULT_RESUME_JSON_PATH,
-  RESUME_JSON_FILENAME,
   RESUME_STORAGE_KEY,
+  formatResumeDownloadFilename,
 } from "@/lib/resume/constants";
 import { applyResumeSnapshotToDom, rebindResumeAfterLoad } from "@/lib/resume/dom-rebind";
 import { appAlert, appConfirm } from "@/lib/ui/app-messages";
@@ -13,14 +13,62 @@ export type ResumeSnapshot = {
   photo: string;
 };
 
+const CHROME_LOCAL_STORAGE_BUDGET_BYTES = 5 * 1024 * 1024;
+
+/** Remove `#photoImg` data URL from saved html; `photo` field carries the image. */
+export function stripEmbeddedPhotoDataUrl(html: string): string {
+  if (!html.includes("data:image")) return html;
+  return html
+    .replace(
+      /(<img\b[^>]*\bid=["']photoImg["'][^>]*\bsrc=)["']data:[^"']+["']/gi,
+      '$1""',
+    )
+    .replace(
+      /(<img\b[^>]*\bsrc=)["']data:[^"']+["']([^>]*\bid=["']photoImg["'])/gi,
+      '$1""$2',
+    );
+}
+
+export function normalizeSnapshotForPersistence(snapshot: ResumeSnapshot): ResumeSnapshot {
+  return {
+    ...snapshot,
+    html: stripEmbeddedPhotoDataUrl(snapshot.html),
+  };
+}
+
+export type PersistResumeResult =
+  | { ok: true }
+  | { ok: false; reason: "quota" | "unknown"; message: string };
+
+export function tryPersistResumeSnapshotToLocalStorage(snapshot: ResumeSnapshot): PersistResumeResult {
+  const normalized = normalizeSnapshotForPersistence(snapshot);
+  const jsonText = JSON.stringify(normalized);
+  try {
+    localStorage.setItem(RESUME_STORAGE_KEY, jsonText);
+    return { ok: true };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    const quota =
+      err instanceof DOMException &&
+      (err.name === "QuotaExceededError" || err.code === 22 || /quota/i.test(message));
+    return { ok: false, reason: quota ? "quota" : "unknown", message };
+  }
+}
+
+export function estimateResumeStorageBytes(snapshot: ResumeSnapshot): number {
+  return JSON.stringify(normalizeSnapshotForPersistence(snapshot)).length;
+}
+
 export function getResumeSnapshot(): ResumeSnapshot {
   const resume = document.getElementById("resume");
   const img = document.getElementById("photoImg") as HTMLImageElement | null;
+  const photo = img?.src && img.src !== window.location.href ? img.src : "";
+  const html = resume?.innerHTML ?? "";
   return {
     version: 1,
     savedAt: new Date().toISOString(),
-    html: resume?.innerHTML ?? "",
-    photo: img?.src && img.src !== window.location.href ? img.src : "",
+    html,
+    photo,
   };
 }
 
@@ -39,11 +87,11 @@ export function applyResumeSnapshot(obj: ResumeSnapshot): boolean {
   return true;
 }
 
-export function downloadResumeJson(jsonText: string): void {
+export function downloadResumeJson(jsonText: string, filename?: string): void {
   const blob = new Blob([jsonText], { type: "application/json;charset=utf-8" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = RESUME_JSON_FILENAME;
+  a.download = filename ?? formatResumeDownloadFilename();
   document.body.appendChild(a);
   a.click();
   a.remove();
@@ -52,10 +100,28 @@ export function downloadResumeJson(jsonText: string): void {
 
 export async function saveResumeToLocalStorage(): Promise<void> {
   const data = getResumeSnapshot();
-  const jsonText = JSON.stringify(data, null, 2);
-  localStorage.setItem(RESUME_STORAGE_KEY, jsonText);
-  downloadResumeJson(jsonText);
-  await appAlert("已保存到浏览器本地存储，并已下载 resume.json", { title: "保存成功" });
+  const normalized = normalizeSnapshotForPersistence(data);
+  const downloadName = formatResumeDownloadFilename();
+  const downloadText = JSON.stringify(normalized, null, 2);
+  downloadResumeJson(downloadText, downloadName);
+
+  const persist = tryPersistResumeSnapshotToLocalStorage(data);
+  if (persist.ok) {
+    await appAlert(`已保存到浏览器本地存储，并已下载 ${downloadName}`, { title: "保存成功" });
+    return;
+  }
+  if (persist.reason === "quota") {
+    await appAlert(
+      `已下载 ${downloadName}，但简历体积（约 ${Math.ceil(
+        estimateResumeStorageBytes(data) / 1024,
+      )} KB）超过浏览器本地存储上限（约 ${CHROME_LOCAL_STORAGE_BUDGET_BYTES / 1024 / 1024} MB）。请保留 JSON 文件备份；可缩小头像后重试。`,
+      { title: "本地存储未写入" },
+    );
+    return;
+  }
+  await appAlert(`已下载 ${downloadName}，但无法写入浏览器本地存储：${persist.message}`, {
+    title: "本地存储未写入",
+  });
 }
 
 export function parseResumeSnapshotJson(raw: string): ResumeSnapshot {

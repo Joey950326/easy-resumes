@@ -6,7 +6,8 @@
     "commitlint": "commitlint --edit",
     "dev": "next dev",
     "build:default-resume": "node scripts/build-default-resume.mjs",
-    "build": "next build",
+    "build:resume-export-css": "node scripts/build-resume-export-css.mjs",
+    "build": "npm run build:resume-export-css && npm run build:default-resume && next build",
     "start": "next start",
     "lint": "eslint"
   },

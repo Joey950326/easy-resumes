@@ -9,10 +9,16 @@ export function Editable({
   as: Tag = "div",
   children,
   suppressContentEditableWarning = true,
+  spellCheck = false,
   ...props
 }: EditableProps) {
   return (
-    <Tag contentEditable suppressContentEditableWarning={suppressContentEditableWarning} {...props}>
+    <Tag
+      contentEditable
+      spellCheck={spellCheck}
+      suppressContentEditableWarning={suppressContentEditableWarning}
+      {...props}
+    >
       {children}
     </Tag>
   );

@@ -2,6 +2,8 @@
 
 import { useCallback, useRef, useState } from "react";
 
+import { ResumeEditUrlButton } from "@/components/resume/resume-edit-url-button";
+
 type ContactLinkProps = {
   href: string;
   onHrefChange: (href: string) => void;
@@ -112,18 +114,13 @@ export function ContactLink({ href, onHrefChange, linkType, children }: ContactL
       >
         {children}
       </a>
-      <button
-        type="button"
-        className="edit-url-hint row-action-hint"
-        title="在原字段编辑网址"
+      <ResumeEditUrlButton
         onClick={(e) => {
           e.stopPropagation();
           e.preventDefault();
           startInlineUrlEdit();
         }}
-      >
-        ✏️
-      </button>
+      />
     </>
   );
 }

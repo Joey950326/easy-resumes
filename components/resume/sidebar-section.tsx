@@ -3,8 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 
 import { ContactIconSlot } from "@/components/resume/contact-icon-slot";
+import { EmploymentStatusIcon } from "@/components/resume/employment-status-icon";
 import { ContactLink } from "@/components/resume/contact-link";
+import { DeleteJobHint } from "@/components/resume/delete-job-hint";
 import { DeleteRowHint } from "@/components/resume/delete-row-hint";
+import { ResumeAddButton } from "@/components/resume/resume-add-button";
 import { Editable } from "@/components/resume/editable";
 import {
   type ContactLinkItem,
@@ -90,9 +93,8 @@ function ContactTagAdd({ onAdd }: { onAdd: (preset: ContactPresetKey | "custom")
 
   return (
     <div className="contact-tag-add" id="contactTagAdd" ref={rootRef}>
-      <button
-        type="button"
-        className="add-contact-tag"
+      <ResumeAddButton
+        surface="sidebar"
         id="addContactTagBtn"
         aria-expanded={open}
         aria-haspopup="true"
@@ -102,7 +104,7 @@ function ContactTagAdd({ onAdd }: { onAdd: (preset: ContactPresetKey | "custom")
         }}
       >
         + 增加标签
-      </button>
+      </ResumeAddButton>
       <ul className={`contact-tag-menu${open ? " open" : ""}`} id="contactTagMenu" role="menu">
         {MENU_ITEMS.map((item) => (
           <li
@@ -175,8 +177,8 @@ export function SidebarSection() {
         </Editable>
       </p>
       <p className="sidebar-info-row employment-status-row">
-        <span className="sidebar-info-icon" aria-hidden="true">
-          👤
+        <span className="sidebar-info-icon employment-status-icon" aria-hidden="true">
+          <EmploymentStatusIcon />
         </span>
         <Editable
           as="span"
@@ -220,13 +222,29 @@ export function SidebarSection() {
       <ContactTagAdd onAdd={appendContactTag} />
 
       <h3 style={{ marginTop: 28 }}>教育经历</h3>
-      <Editable as="p" className="edu-title">
-        学士
-      </Editable>
-      <Editable as="p">大学名称 计算机科学与技术</Editable>
-      <Editable as="p" style={{ color: "#ddd" }}>
-        2006/09 - 2010/07
-      </Editable>
+      <div id="education-list">
+        <div className="education-item">
+          <div className="education-item-header">
+            <Editable as="p" className="edu-title">
+              学士
+            </Editable>
+            <DeleteJobHint
+              target="delete-education-hint"
+              title="删除此教育经历"
+              aria-label="删除此教育经历"
+            />
+          </div>
+          <Editable as="p" className="edu-school">
+            大学名称 计算机科学与技术
+          </Editable>
+          <Editable as="p" className="edu-period" style={{ color: "#ddd" }}>
+            2006/09 - 2010/07
+          </Editable>
+        </div>
+      </div>
+      <ResumeAddButton surface="sidebar" className="add-education-btn" type="button">
+        + 增加教育经历
+      </ResumeAddButton>
     </div>
   );
 }

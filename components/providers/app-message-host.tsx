@@ -41,11 +41,18 @@ export function AppMessageHost() {
     return () => unregisterAppMessageBridge();
   }, [enqueue]);
 
+  function releaseDialogScrollLock() {
+    document.body.style.removeProperty("pointer-events");
+    document.body.style.removeProperty("overflow");
+    document.body.style.removeProperty("padding-right");
+  }
+
   function finishCurrent(result?: boolean) {
     if (!active) return;
     if (active.kind === "alert") active.resolve();
     else active.resolve(result === true);
     dequeue();
+    queueMicrotask(releaseDialogScrollLock);
   }
 
   const open = active !== null;
@@ -53,7 +60,6 @@ export function AppMessageHost() {
   return (
     <AlertDialog
       open={open}
-      modal
       onOpenChange={(nextOpen) => {
         if (!nextOpen && active) {
           if (active.kind === "confirm") finishCurrent(false);

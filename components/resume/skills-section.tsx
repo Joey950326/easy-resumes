@@ -3,7 +3,8 @@
 import { useState } from "react";
 
 import { DescBlockList, type DescLine } from "@/components/resume/desc-block-list";
-import { DeleteRowHint } from "@/components/resume/delete-row-hint";
+import { DeleteJobHint } from "@/components/resume/delete-job-hint";
+import { ResumeAddButton } from "@/components/resume/resume-add-button";
 import { Editable } from "@/components/resume/editable";
 import { nextResumeEditorId } from "@/lib/resume/editor-id";
 import { appAlert } from "@/lib/ui/app-messages";
@@ -68,17 +69,19 @@ export function SkillsSection() {
         <div id="skill-groups">
           {groups.map((group) => (
             <div key={group.id} className="skill-group">
-              <DeleteRowHint
-                className="delete-skill-group-hint delete-row-hint row-action-hint"
-                title="删除此专业"
-                aria-label="删除此专业"
-                onClick={(ev) => {
-                  ev.stopPropagation();
-                  ev.preventDefault();
-                  removeGroup(group.id);
-                }}
-              />
-              <Editable className="skill-major">{group.major}</Editable>
+              <div className="skill-group-header">
+                <Editable className="skill-major">{group.major}</Editable>
+                <DeleteJobHint
+                  target="delete-skill-group-hint"
+                  title="删除此专业"
+                  aria-label="删除此专业"
+                  onClick={(ev) => {
+                    ev.stopPropagation();
+                    ev.preventDefault();
+                    removeGroup(group.id);
+                  }}
+                />
+              </div>
               <DescBlockList
                 lines={group.lines}
                 defaultLineText="技能描述"
@@ -94,9 +97,9 @@ export function SkillsSection() {
           ))}
         </div>
       </div>
-      <button type="button" className="add-btn" onClick={addGroup}>
+      <ResumeAddButton surface="main" onClick={addGroup}>
         + 添加专业
-      </button>
+      </ResumeAddButton>
     </>
   );
 }

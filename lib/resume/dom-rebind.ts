@@ -1,5 +1,12 @@
 /** Legacy DOM ensure/rebind helpers (ported from index.html) for snapshot apply. */
 
+import { profilePhotoFileSizeError } from "@/lib/resume/constants";
+import {
+  normalizeResumeEditorChrome,
+  resumeAddButtonClass,
+  resumeDestroyButtonClass,
+  resumeEditUrlButtonClass,
+} from "@/lib/resume/resume-editor-button";
 import { appAlert } from "@/lib/ui/app-messages";
 
 const GITHUB_MARK_ICON =
@@ -7,6 +14,12 @@ const GITHUB_MARK_ICON =
 
 const DELETE_MINUS_ICON =
   '<svg class="delete-minus-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.25"/><path d="M5 8h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+
+const DELETE_JOB_X_ICON =
+  '<svg class="delete-job-x-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.25"/><path d="M5.5 5.5l5 5M10.5 5.5l-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+
+/** Color emoji, same rendering path as the phone icon. SVG busts sit high in the PDF raster. */
+const EMPLOYMENT_STATUS_ICON = "💼";
 
 type ContactPreset = {
   icon?: string;
@@ -42,11 +55,24 @@ const CONTACT_TAG_PRESETS: Record<string, ContactPreset> = {
 let contactTagOutsideCloseBound = false;
 let contactDocumentListenersBound = false;
 
+/** Saved snapshot HTML keeps data-*-bound attrs but drops JS handlers — clear before rebind. */
+function clearResumeControlBindingMarkers(root: ParentNode): void {
+  root.querySelectorAll("*").forEach((node) => {
+    if (!(node instanceof HTMLElement)) return;
+    for (const key of Object.keys(node.dataset)) {
+      if (key.endsWith("Bound")) {
+        delete node.dataset[key];
+      }
+    }
+  });
+}
+
 export function applyResumeSnapshotToDom(
   resume: HTMLElement,
   obj: { html: string; photo?: string }
 ): void {
   resume.innerHTML = obj.html;
+  clearResumeControlBindingMarkers(resume);
   let img = document.getElementById("photoImg") as HTMLImageElement | null;
   const ph = document.getElementById("photoPlaceholder");
   if (obj.photo && obj.photo.startsWith("data:")) {
@@ -74,6 +100,19 @@ function setDeleteRowIcon(el: HTMLElement): void {
   el.innerHTML = DELETE_MINUS_ICON;
 }
 
+function setDeleteJobIcon(el: HTMLElement): void {
+  el.innerHTML = DELETE_JOB_X_ICON;
+}
+
+/** Browsers spellcheck English tokens in mixed CN/EN resumes (e.g. Redis, Nest.js). */
+function disableResumeSpellcheck(): void {
+  document.querySelectorAll("#resume-container [contenteditable]").forEach((el) => {
+    if (el instanceof HTMLElement) {
+      el.spellcheck = false;
+    }
+  });
+}
+
 function ensureSidebarBackground(resume: HTMLElement | null): void {
   if (!resume || resume.querySelector(".resume-sidebar-bg")) return;
   const bg = document.createElement("div");
@@ -83,30 +122,115 @@ function ensureSidebarBackground(resume: HTMLElement | null): void {
 }
 
 export function handlePhoto(input: HTMLInputElement): void {
-  if (input.files && input.files[0]) {
-    const reader = new FileReader();
-    reader.onload = function (e) {
-      const result = e.target?.result;
-      if (typeof result !== "string") return;
-      let img = document.getElementById("photoImg") as HTMLImageElement | null;
-      if (!img) {
-        const box = document.querySelector(".photo-box");
-        if (box) {
-          img = document.createElement("img");
-          img.id = "photoImg";
-          img.alt = "";
-          box.insertBefore(img, box.firstChild);
-        }
-      }
-      const ph = document.getElementById("photoPlaceholder");
-      if (img) {
-        img.src = result;
-        img.style.display = "block";
-      }
-      if (ph) ph.style.display = "none";
-    };
-    reader.readAsDataURL(input.files[0]);
+  const file = input.files?.[0];
+  if (!file) return;
+  const sizeError = profilePhotoFileSizeError(file);
+  if (sizeError) {
+    void appAlert(sizeError, { title: "头像过大" });
+    input.value = "";
+    return;
   }
+  const reader = new FileReader();
+  reader.onload = function (e) {
+    const result = e.target?.result;
+    if (typeof result !== "string") return;
+    let img = document.getElementById("photoImg") as HTMLImageElement | null;
+    if (!img) {
+      const box = document.querySelector(".photo-box");
+      if (box) {
+        img = document.createElement("img");
+        img.id = "photoImg";
+        img.alt = "";
+        box.insertBefore(img, box.firstChild);
+      }
+    }
+    const ph = document.getElementById("photoPlaceholder");
+    if (img) {
+      img.src = result;
+      img.style.display = "block";
+    }
+    if (ph) ph.style.display = "none";
+    updatePhotoDeleteHintVisibility();
+  };
+  reader.readAsDataURL(file);
+}
+
+function profilePhotoIsSet(): boolean {
+  const img = document.getElementById("photoImg") as HTMLImageElement | null;
+  if (!img || img.style.display === "none") return false;
+  const src = img.getAttribute("src") || img.src;
+  return Boolean(src && src.startsWith("data:"));
+}
+
+export function clearProfilePhoto(): void {
+  const img = document.getElementById("photoImg") as HTMLImageElement | null;
+  const ph = document.getElementById("photoPlaceholder");
+  const input = document.getElementById("photoInput") as HTMLInputElement | null;
+  if (img) {
+    img.removeAttribute("src");
+    img.src = "";
+    img.style.display = "none";
+  }
+  if (ph) ph.style.display = "";
+  if (input) input.value = "";
+  updatePhotoDeleteHintVisibility();
+}
+
+function ensurePhotoBoxWrap(box: HTMLElement): HTMLElement {
+  const existing = box.parentElement;
+  if (existing?.classList.contains("photo-box-wrap")) {
+    return existing;
+  }
+
+  const wrap = document.createElement("div");
+  wrap.className = "photo-box-wrap";
+  box.parentElement?.insertBefore(wrap, box);
+  wrap.appendChild(box);
+
+  const strayDel = box.querySelector(".delete-photo-hint");
+  if (strayDel) wrap.appendChild(strayDel);
+
+  return wrap;
+}
+
+function updatePhotoDeleteHintVisibility(): void {
+  const box = document.querySelector(".photo-box");
+  const wrap = box?.closest(".photo-box-wrap");
+  const del = wrap?.querySelector(":scope > .delete-photo-hint") as HTMLElement | null;
+  const hasPhoto = profilePhotoIsSet();
+  if (box instanceof HTMLElement) {
+    box.classList.toggle("has-photo", hasPhoto);
+  }
+  if (wrap instanceof HTMLElement) {
+    wrap.classList.toggle("has-photo", hasPhoto);
+  }
+  if (del) {
+    del.hidden = !hasPhoto;
+  }
+}
+
+function ensurePhotoDeleteHint(): void {
+  const box = document.querySelector(".photo-box") as HTMLElement | null;
+  if (!box) return;
+
+  const wrap = ensurePhotoBoxWrap(box);
+
+  let del = wrap.querySelector(":scope > .delete-photo-hint") as HTMLButtonElement | null;
+  if (!del) {
+    del = document.createElement("button");
+    del.type = "button";
+    del.className = resumeDestroyButtonClass("delete-photo-hint");
+    del.title = "删除头像";
+    del.setAttribute("aria-label", "删除头像");
+    wrap.appendChild(del);
+  }
+  setDeleteJobIcon(del);
+  del.onclick = function (ev) {
+    ev.stopPropagation();
+    ev.preventDefault();
+    clearProfilePhoto();
+  };
+  updatePhotoDeleteHintVisibility();
 }
 
 function bindPhotoUpload(): void {
@@ -121,12 +245,12 @@ function bindPhotoUpload(): void {
       handlePhoto(input);
     };
   }
+  ensurePhotoDeleteHint();
 }
 
 function bindDeleteJobHint(del: HTMLElement, item: Element): void {
-  setDeleteRowIcon(del);
+  setDeleteJobIcon(del);
   del.title = "删除此工作经历";
-  del.setAttribute("role", "button");
   del.setAttribute("aria-label", "删除此工作经历");
   del.onclick = function (ev) {
     ev.stopPropagation();
@@ -141,12 +265,79 @@ function bindDeleteJobHint(del: HTMLElement, item: Element): void {
   };
 }
 
+function bindDeleteJobDateHint(del: HTMLButtonElement, row: Element): void {
+  setDeleteRowIcon(del);
+  del.title = "删除时间行";
+  del.setAttribute("aria-label", "删除时间行");
+  del.onclick = function (ev) {
+    ev.stopPropagation();
+    ev.preventDefault();
+    row.remove();
+  };
+}
+
+function ensureJobDateControls(): void {
+  document.querySelectorAll("#experience-list .job-item").forEach((item) => {
+    let row = item.querySelector(".job-date-row") as HTMLElement | null;
+    let date = item.querySelector(".job-date");
+    if (!date && !row) return;
+
+    if (!row) {
+      row = document.createElement("div");
+      row.className = "job-date-row";
+      const jobDate = item.querySelector(".job-date");
+      if (!jobDate) return;
+      item.insertBefore(row, jobDate);
+      row.appendChild(jobDate);
+    }
+
+    let del = row.querySelector(".delete-job-date-hint") as HTMLButtonElement | null;
+    if (!del) {
+      del = document.createElement("button");
+      del.type = "button";
+      del.className = resumeDestroyButtonClass("delete-job-date-hint");
+      row.appendChild(del);
+    } else {
+      del.className = resumeDestroyButtonClass("delete-job-date-hint");
+      row.appendChild(del);
+    }
+    bindDeleteJobDateHint(del, row);
+  });
+}
+
+function bindDeleteJobHeaderHint(del: HTMLButtonElement, header: Element): void {
+  setDeleteRowIcon(del);
+  del.title = "删除职位与公司行";
+  del.setAttribute("aria-label", "删除职位与公司行");
+  del.onclick = function (ev) {
+    ev.stopPropagation();
+    ev.preventDefault();
+    header.remove();
+  };
+}
+
+function ensureJobHeaderControls(): void {
+  document.querySelectorAll("#experience-list .job-item .job-header").forEach((header) => {
+    let del = header.querySelector(".delete-job-header-hint") as HTMLButtonElement | null;
+    if (!del) {
+      del = document.createElement("button");
+      del.type = "button";
+      del.className = resumeDestroyButtonClass("delete-job-header-hint");
+      header.appendChild(del);
+    } else {
+      del.className = resumeDestroyButtonClass("delete-job-header-hint");
+    }
+    bindDeleteJobHeaderHint(del, header);
+  });
+}
+
 function ensureExperienceDeleteHints(): void {
   document.querySelectorAll("#experience-list .job-item").forEach((item) => {
-    let del = item.querySelector(".delete-job-hint") as HTMLElement | null;
+    let del = item.querySelector(".delete-job-hint") as HTMLButtonElement | null;
     if (!del) {
-      del = document.createElement("span");
-      del.className = "delete-job-hint delete-row-hint row-action-hint";
+      del = document.createElement("button");
+      del.type = "button";
+      del.className = resumeDestroyButtonClass("delete-job-hint");
       item.insertBefore(del, item.firstChild);
     }
     bindDeleteJobHint(del, item);
@@ -164,10 +355,45 @@ function addJobDescRow(ul: HTMLUListElement, text?: string): void {
   ul.appendChild(li);
 }
 
+function parseLineHeightPx(el: HTMLElement): number {
+  const cs = getComputedStyle(el);
+  const fontSize = parseFloat(cs.fontSize) || 14;
+  const lh = cs.lineHeight;
+  if (lh === "normal") return fontSize * 1.2;
+  const parsed = parseFloat(lh);
+  return Number.isFinite(parsed) ? parsed : fontSize * 1.3;
+}
+
+function syncJobDescRowWrapState(row: Element): void {
+  if (!(row instanceof HTMLElement)) return;
+  const text = row.querySelector(".job-desc-text");
+  if (!(text instanceof HTMLElement)) {
+    row.classList.remove("job-desc-row--multiline");
+    return;
+  }
+  const linePx = parseLineHeightPx(text);
+  const multiline = text.scrollHeight > Math.ceil(linePx * 1.25);
+  row.classList.toggle("job-desc-row--multiline", multiline);
+}
+
+function bindJobDescRowWrapSync(row: Element): void {
+  if (!(row instanceof HTMLElement)) return;
+  syncJobDescRowWrapState(row);
+  if (row.dataset.jobDescWrapBound === "1") return;
+  row.dataset.jobDescWrapBound = "1";
+  const text = row.querySelector(".job-desc-text");
+  if (!(text instanceof HTMLElement)) return;
+  const refresh = () => syncJobDescRowWrapState(row);
+  text.addEventListener("input", refresh);
+  if (typeof ResizeObserver !== "undefined") {
+    const ro = new ResizeObserver(refresh);
+    ro.observe(text);
+  }
+}
+
 function bindDeleteJobDescHint(del: HTMLElement, row: Element, ul: HTMLUListElement): void {
   setDeleteRowIcon(del);
   del.title = "删除此行描述";
-  del.setAttribute("role", "button");
   del.setAttribute("aria-label", "删除此行描述");
   del.onclick = function (ev) {
     ev.stopPropagation();
@@ -194,8 +420,29 @@ function normalizeJobDescList(ul: HTMLUListElement): void {
   });
 }
 
+function ensureProjectIntro(jobItem: Element): void {
+  const projectName = jobItem.querySelector(".project-name");
+  if (!projectName) return;
+  let intro = jobItem.querySelector(".project-intro");
+  if (!intro) {
+    intro = document.createElement("div");
+    intro.className = "project-intro";
+    intro.setAttribute("contenteditable", "true");
+    intro.textContent = "项目简介";
+    projectName.insertAdjacentElement("afterend", intro);
+  } else if (!intro.getAttribute("contenteditable")) {
+    intro.setAttribute("contenteditable", "true");
+  }
+  if (intro instanceof HTMLElement) {
+    intro.style.textAlign = "left";
+  }
+}
+
 function ensureJobDescControls(): void {
+  ensureJobDateControls();
+  ensureJobHeaderControls();
   document.querySelectorAll("#experience-list .job-item").forEach((jobItem) => {
+    ensureProjectIntro(jobItem);
     let ul = jobItem.querySelector("ul") as HTMLUListElement | null;
     if (!ul) {
       ul = document.createElement("ul");
@@ -211,23 +458,26 @@ function ensureJobDescControls(): void {
     }
 
     ul.querySelectorAll(".job-desc-row").forEach((row) => {
-      let del = row.querySelector(".delete-job-desc-hint") as HTMLElement | null;
+      let del = row.querySelector(".delete-job-desc-hint") as HTMLButtonElement | null;
       if (!del) {
-        del = document.createElement("span");
-        del.className = "delete-job-desc-hint delete-row-hint row-action-hint";
+        del = document.createElement("button");
+        del.type = "button";
+        del.className = resumeDestroyButtonClass("delete-job-desc-hint");
         row.appendChild(del);
       }
       bindDeleteJobDescHint(del, row, ul!);
+      bindJobDescRowWrapSync(row);
     });
 
     let addBtn = jobItem.querySelector(".add-job-desc-btn") as HTMLButtonElement | null;
     if (!addBtn) {
       addBtn = document.createElement("button");
       addBtn.type = "button";
-      addBtn.className = "add-job-desc-btn add-btn";
+      addBtn.className = resumeAddButtonClass("desc");
       addBtn.textContent = "+ 增加";
       jobItem.appendChild(addBtn);
     }
+    addBtn.className = resumeAddButtonClass("desc");
     addBtn.textContent = "+ 增加";
     addBtn.onclick = function (ev) {
       ev.preventDefault();
@@ -235,6 +485,7 @@ function ensureJobDescControls(): void {
       ensureJobDescControls();
     };
   });
+  disableResumeSpellcheck();
 }
 
 export function addExperience(): void {
@@ -243,13 +494,18 @@ export function addExperience(): void {
   const div = document.createElement("div");
   div.className = "job-item";
   div.innerHTML = `
-    <span class="delete-job-hint delete-row-hint row-action-hint" role="button" title="删除此工作经历" aria-label="删除此工作经历"></span>
-    <div class="job-date" contenteditable="true">开始时间 - 结束时间</div>
+    <button type="button" class="delete-job-hint delete-row-hint row-action-hint" title="删除此工作经历" aria-label="删除此工作经历"></button>
+    <div class="job-date-row">
+      <div class="job-date" contenteditable="true">开始时间 - 结束时间</div>
+      <button type="button" class="delete-job-date-hint delete-row-hint row-action-hint" title="删除时间行" aria-label="删除时间行"></button>
+    </div>
     <div class="job-header">
       <span class="job-title" contenteditable="true">职位名称</span>
       <span class="job-company" contenteditable="true">公司名称 - 城市</span>
+      <button type="button" class="delete-job-header-hint delete-row-hint row-action-hint" title="删除职位与公司行" aria-label="删除职位与公司行"></button>
     </div>
     <div class="project-name" contenteditable="true">项目名称</div>
+    <div class="project-intro" contenteditable="true">项目简介</div>
     <ul class="job-desc-list">
       <li class="job-desc-row"><span class="job-desc-text" contenteditable="true">工作内容描述 1</span></li>
       <li class="job-desc-row"><span class="job-desc-text" contenteditable="true">工作内容描述 2</span></li>
@@ -262,9 +518,8 @@ export function addExperience(): void {
 }
 
 function bindDeleteSkillGroupHint(del: HTMLElement, group: Element): void {
-  setDeleteRowIcon(del);
+  setDeleteJobIcon(del);
   del.title = "删除此专业";
-  del.setAttribute("role", "button");
   del.setAttribute("aria-label", "删除此专业");
   del.onclick = function (ev) {
     ev.stopPropagation();
@@ -306,23 +561,26 @@ function ensureDescBlockControls(
   }
 
   ul.querySelectorAll(".job-desc-row").forEach((row) => {
-    let del = row.querySelector(".delete-job-desc-hint") as HTMLElement | null;
+    let del = row.querySelector(".delete-job-desc-hint") as HTMLButtonElement | null;
     if (!del) {
-      del = document.createElement("span");
-      del.className = "delete-job-desc-hint delete-row-hint row-action-hint";
+      del = document.createElement("button");
+      del.type = "button";
+      del.className = resumeDestroyButtonClass("delete-job-desc-hint");
       row.appendChild(del);
     }
     bindDeleteJobDescHint(del, row, ul!);
+    bindJobDescRowWrapSync(row);
   });
 
   let addBtn = block.querySelector(".add-job-desc-btn") as HTMLButtonElement | null;
   if (!addBtn) {
     addBtn = document.createElement("button");
     addBtn.type = "button";
-    addBtn.className = "add-job-desc-btn add-btn";
+    addBtn.className = resumeAddButtonClass("desc");
     addBtn.textContent = "+ 增加";
     block.appendChild(addBtn);
   }
+  addBtn.className = resumeAddButtonClass("desc");
   addBtn.textContent = "+ 增加";
   addBtn.onclick = function (ev) {
     ev.preventDefault();
@@ -364,7 +622,7 @@ function migrateLegacySkills(): void {
   group.appendChild(ul);
   const addBtn = document.createElement("button");
   addBtn.type = "button";
-  addBtn.className = "add-job-desc-btn add-btn";
+  addBtn.className = resumeAddButtonClass("desc");
   addBtn.textContent = "+ 增加";
   group.appendChild(addBtn);
   groups.appendChild(group);
@@ -373,6 +631,29 @@ function migrateLegacySkills(): void {
   oldUl?.remove();
   skills.appendChild(groups);
   ensureSkillGroupControls();
+}
+
+function ensureSkillGroupHeader(group: Element): void {
+  let header = group.querySelector(":scope > .skill-group-header");
+  let major = group.querySelector(".skill-major");
+  const del = group.querySelector(".delete-skill-group-hint");
+  if (!major || !del) return;
+
+  if (!header) {
+    header = document.createElement("div");
+    header.className = "skill-group-header";
+    group.insertBefore(header, group.firstChild);
+  }
+
+  if (major.parentElement !== header) {
+    header.appendChild(major);
+  }
+  if (del.parentElement !== header) {
+    header.appendChild(del);
+  }
+  if (header.firstChild !== major) {
+    header.insertBefore(major, del);
+  }
 }
 
 function ensureSkillGroupControls(): void {
@@ -392,18 +673,176 @@ function ensureSkillGroupControls(): void {
       else group.insertBefore(major, group.firstChild);
     }
 
-    let groupDel = group.querySelector(".delete-skill-group-hint") as HTMLElement | null;
+    let groupDel = group.querySelector(".delete-skill-group-hint") as HTMLButtonElement | null;
     if (!groupDel) {
-      groupDel = document.createElement("span");
-      groupDel.className = "delete-skill-group-hint delete-row-hint row-action-hint";
+      groupDel = document.createElement("button");
+      groupDel.type = "button";
+      groupDel.className = resumeDestroyButtonClass("delete-skill-group-hint");
       group.insertBefore(groupDel, group.firstChild);
     }
+    ensureSkillGroupHeader(group);
     ensureDescBlockControls(group, {
       deleteGroupSelector: ".delete-skill-group-hint",
       onDeleteGroup: bindDeleteSkillGroupHint,
       defaultLineText: "技能描述",
       afterLineAdd: ensureSkillGroupControls,
     });
+  });
+  disableResumeSpellcheck();
+}
+
+function migrateLegacyEducation(): void {
+  const sidebar = document.querySelector(".sidebar");
+  if (!sidebar) return;
+  const heading = [...sidebar.querySelectorAll("h3")].find(
+    (h) => h.textContent?.trim() === "教育经历",
+  );
+  if (!heading) return;
+
+  let list = document.getElementById("education-list");
+  const legacyParagraphs: HTMLParagraphElement[] = [];
+  let sib = heading.nextElementSibling;
+  while (sib && sib.tagName === "P") {
+    legacyParagraphs.push(sib as HTMLParagraphElement);
+    sib = sib.nextElementSibling;
+  }
+
+  if (!list) {
+    list = document.createElement("div");
+    list.id = "education-list";
+    heading.insertAdjacentElement("afterend", list);
+  }
+
+  if (list.children.length === 0 && legacyParagraphs.length > 0) {
+    const item = document.createElement("div");
+    item.className = "education-item";
+    legacyParagraphs.forEach((p, index) => {
+      if (index === 1 && !p.classList.contains("edu-school")) {
+        p.classList.add("edu-school");
+      }
+      if (index === 2) {
+        p.classList.add("edu-period");
+        if (!p.getAttribute("style")?.includes("color")) {
+          p.style.color = "#ddd";
+        }
+      }
+      item.appendChild(p);
+    });
+    list.appendChild(item);
+  }
+}
+
+function bindDeleteEducationHint(del: HTMLElement, item: Element): void {
+  setDeleteJobIcon(del);
+  del.title = "删除此教育经历";
+  del.setAttribute("aria-label", "删除此教育经历");
+  del.onclick = function (ev) {
+    ev.stopPropagation();
+    ev.preventDefault();
+    const list = document.getElementById("education-list");
+    if (!list || list.querySelectorAll(".education-item").length <= 1) {
+      void appAlert("至少保留一条教育经历");
+      return;
+    }
+    item.remove();
+  };
+}
+
+function ensureEducationItemHeader(item: Element): void {
+  let header = item.querySelector(":scope > .education-item-header");
+  let title = item.querySelector(".edu-title");
+  let del = item.querySelector(".delete-education-hint") as HTMLButtonElement | null;
+
+  if (!title) {
+    title = document.createElement("p");
+    title.className = "edu-title";
+    title.setAttribute("contenteditable", "true");
+    title.textContent = "学历";
+    const school = item.querySelector(".edu-school");
+    if (school) item.insertBefore(title, school);
+    else item.prepend(title);
+  }
+
+  if (!del) {
+    del = document.createElement("button");
+    del.type = "button";
+    del.className = resumeDestroyButtonClass("delete-education-hint");
+    del.title = "删除此教育经历";
+    del.setAttribute("aria-label", "删除此教育经历");
+  }
+
+  if (!header) {
+    header = document.createElement("div");
+    header.className = "education-item-header";
+    item.insertBefore(header, item.firstChild);
+  }
+
+  if (title.parentElement !== header) {
+    header.appendChild(title);
+  }
+  if (del.parentElement !== header) {
+    header.appendChild(del);
+  }
+  if (header.firstChild !== title) {
+    header.insertBefore(title, del);
+  }
+
+  bindDeleteEducationHint(del, item);
+}
+
+function ensureEducationItems(): void {
+  document.querySelectorAll("#education-list .education-item").forEach((item) => {
+    ensureEducationItemHeader(item);
+  });
+  disableResumeSpellcheck();
+}
+
+export function addEducation(): void {
+  const list = document.getElementById("education-list");
+  if (!list) return;
+  const item = document.createElement("div");
+  item.className = "education-item";
+  item.innerHTML = `
+    <div class="education-item-header">
+      <p class="edu-title" contenteditable="true">学历</p>
+      <button type="button" class="delete-education-hint delete-row-hint row-action-hint" title="删除此教育经历" aria-label="删除此教育经历"></button>
+    </div>
+    <p class="edu-school" contenteditable="true">学校名称  专业</p>
+    <p class="edu-period" contenteditable="true" style="color:#ddd;">开始年月 - 结束年月</p>
+  `;
+  list.appendChild(item);
+  ensureEducationItems();
+}
+
+function ensureEducationSection(): void {
+  migrateLegacyEducation();
+  const list = document.getElementById("education-list");
+  if (!list) return;
+
+  ensureEducationItems();
+
+  let addBtn = document.querySelector(".sidebar .add-education-btn") as HTMLButtonElement | null;
+  if (!addBtn) {
+    addBtn = document.createElement("button");
+    addBtn.type = "button";
+    addBtn.className = resumeAddButtonClass("sidebar", "add-education-btn");
+    addBtn.textContent = "+ 增加教育经历";
+    list.insertAdjacentElement("afterend", addBtn);
+  } else {
+    addBtn.className = resumeAddButtonClass("sidebar", "add-education-btn");
+    if (!addBtn.textContent?.trim()) addBtn.textContent = "+ 增加教育经历";
+  }
+}
+
+function bindEducationAddButton(): void {
+  document.querySelectorAll(".sidebar .add-education-btn").forEach((btn) => {
+    const el = btn as HTMLButtonElement;
+    if (el.dataset.eduBound === "1") return;
+    el.dataset.eduBound = "1";
+    el.onclick = function (ev) {
+      ev.preventDefault();
+      addEducation();
+    };
   });
 }
 
@@ -413,8 +852,10 @@ export function addSkillGroup(): void {
   const div = document.createElement("div");
   div.className = "skill-group";
   div.innerHTML = `
-    <span class="delete-skill-group-hint delete-row-hint row-action-hint" role="button" title="删除此专业" aria-label="删除此专业"></span>
-    <div class="skill-major" contenteditable="true">专业名称</div>
+    <div class="skill-group-header">
+      <div class="skill-major" contenteditable="true">专业名称</div>
+      <button type="button" class="delete-skill-group-hint delete-row-hint row-action-hint" title="删除此专业" aria-label="删除此专业"></button>
+    </div>
     <ul class="job-desc-list">
       <li class="job-desc-row"><span class="job-desc-text" contenteditable="true">技能描述</span></li>
     </ul>
@@ -428,6 +869,7 @@ function bindExperienceAddButton(): void {
   document.querySelectorAll(".main-content > .add-btn").forEach((btn) => {
     const el = btn as HTMLButtonElement;
     if (el.classList.contains("add-job-desc-btn")) return;
+    if (el.textContent?.trim() !== "+ 添加工作经历") return;
     if (el.dataset.expBound === "1") return;
     el.dataset.expBound = "1";
     el.onclick = function (ev) {
@@ -473,13 +915,22 @@ function bindEmploymentStatusTag(): void {
   });
 }
 
+function normalizeEmploymentStatusIcon(statusRow: Element): void {
+  const icon = statusRow.querySelector(".sidebar-info-icon");
+  if (!icon) return;
+  icon.className = "sidebar-info-icon employment-status-icon";
+  icon.setAttribute("aria-hidden", "true");
+  if (!icon.querySelector("svg") && icon.textContent?.trim() === EMPLOYMENT_STATUS_ICON) return;
+  icon.textContent = EMPLOYMENT_STATUS_ICON;
+}
+
 function buildEmploymentStatusRow(text: string): HTMLParagraphElement {
   const statusRow = document.createElement("p");
   statusRow.className = "sidebar-info-row employment-status-row";
   const icon = document.createElement("span");
-  icon.className = "sidebar-info-icon";
+  icon.className = "sidebar-info-icon employment-status-icon";
   icon.setAttribute("aria-hidden", "true");
-  icon.textContent = "👤";
+  icon.innerHTML = EMPLOYMENT_STATUS_ICON;
   const body = document.createElement("span");
   body.className = "sidebar-info-body";
   body.id = "employmentStatusTag";
@@ -504,6 +955,8 @@ function ensureEmploymentStatusTag(): void {
   } else if (!statusRow.querySelector(".sidebar-info-icon")) {
     const text = legacyTag ? savedText : "在职";
     statusRow.replaceWith(buildEmploymentStatusRow(text));
+  } else {
+    normalizeEmploymentStatusIcon(statusRow);
   }
 
   bindEmploymentStatusTag();
@@ -592,7 +1045,6 @@ function bindEditUrlHint(hint: HTMLElement, link: HTMLAnchorElement): void {
 function bindDeleteRowHint(del: HTMLElement, row: Element): void {
   setDeleteRowIcon(del);
   del.title = "删除该行";
-  del.setAttribute("role", "button");
   del.setAttribute("aria-label", "删除该行");
   del.onclick = function (ev) {
     ev.stopPropagation();
@@ -639,10 +1091,11 @@ function addLinkHints(): void {
     if (!row) return;
     row.classList.add("contact-row", "sidebar-info-row");
 
-    let hint = row.querySelector(".edit-url-hint") as HTMLElement | null;
+    let hint = row.querySelector(".edit-url-hint") as HTMLButtonElement | null;
     if (!hint) {
-      hint = document.createElement("span");
-      hint.className = "edit-url-hint row-action-hint";
+      hint = document.createElement("button");
+      hint.type = "button";
+      hint.className = resumeEditUrlButtonClass();
       hint.textContent = "✏️";
       link.insertAdjacentElement("afterend", hint);
     }
@@ -651,13 +1104,14 @@ function addLinkHints(): void {
 
     const noDelete =
       (row as HTMLElement).dataset.noDelete === "true" || link.dataset.type === "email";
-    let del = row.querySelector(".delete-row-hint") as HTMLElement | null;
+    let del = row.querySelector(".delete-row-hint") as HTMLButtonElement | null;
     if (noDelete) {
       del?.remove();
     } else {
       if (!del) {
-        del = document.createElement("span");
-        del.className = "delete-row-hint row-action-hint";
+        del = document.createElement("button");
+        del.type = "button";
+        del.className = resumeDestroyButtonClass();
         const editHint = row.querySelector(".edit-url-hint");
         if (editHint) editHint.insertAdjacentElement("afterend", del);
         else link.insertAdjacentElement("afterend", del);
@@ -754,6 +1208,7 @@ export function installLegacyResumeGlobals(): void {
   const g = window as unknown as Record<string, unknown>;
   g.addExperience = addExperience;
   g.addSkillGroup = addSkillGroup;
+  g.addEducation = addEducation;
   g.handlePhoto = handlePhoto;
 }
 
@@ -761,6 +1216,7 @@ export function uninstallLegacyResumeGlobals(): void {
   const g = window as unknown as Record<string, unknown>;
   delete g.addExperience;
   delete g.addSkillGroup;
+  delete g.addEducation;
   delete g.handlePhoto;
 }
 
@@ -769,6 +1225,8 @@ export function rebindResumeAfterLoad(): void {
   installLegacyResumeGlobals();
   bindPhotoUpload();
   setTimeout(function () {
+    normalizeResumeEditorChrome();
+    disableResumeSpellcheck();
     const resume = document.getElementById("resume");
     ensureSidebarBackground(resume);
     ensureEmploymentStatusTag();
@@ -777,7 +1235,9 @@ export function rebindResumeAfterLoad(): void {
     ensureExperienceDeleteHints();
     ensureJobDescControls();
     ensureSkillGroupControls();
+    ensureEducationSection();
     bindExperienceAddButton();
     bindSkillAddButton();
+    bindEducationAddButton();
   }, 100);
 }

@@ -1,13 +1,25 @@
 import { appAlert } from "@/lib/ui/app-messages";
+import {
+  collectPdfLinkRects,
+  pdfLinkAnnotationMm,
+  prepareExportLinkAnchors,
+  type PdfLinkRect,
+} from "@/lib/resume/pdf-link-annotations";
+import { canvasRowIsBlank, choosePageSliceEnds, contentPageSlices } from "@/lib/resume/pdf-page-breaks";
+import {
+  alignSidebarInfoRowsForExport,
+  rasterizeContactIconsForExport,
+} from "@/lib/resume/sidebar-info-export";
+import { applyPrintLinkPrepare } from "@/lib/resume/print-links";
 
-/** A4 printable width (~96dpi), aligned with 68% / 32% columns for html2canvas. */
-const PDF_PAGE_WIDTH_PX = 794;
-const PDF_MAIN_WIDTH_PX = Math.round(PDF_PAGE_WIDTH_PX * 0.68);
-const PDF_SIDEBAR_WIDTH_PX = PDF_PAGE_WIDTH_PX - PDF_MAIN_WIDTH_PX;
+/** Must match `grid-template-columns: 68% 32%` in resume-document.css. */
+export const RESUME_GRID_MAIN_FRACTION = 0.68;
+/** 2× is enough for A4 print; 3× + PNG easily pushes multi-page exports past tens of MB. */
 const PDF_CANVAS_SCALE = 2;
+const PDF_JPEG_QUALITY = 0.92;
 
 export const EDITOR_ONLY_SELECTOR =
-  ".add-btn, .add-job-desc-btn, .contact-tag-add, .contact-tag-menu, #photoInput, .edit-url-hint, .delete-row-hint, .delete-job-hint, .delete-job-desc-hint, .delete-skill-group-hint";
+  ".add-btn, .add-job-desc-btn, .add-education-btn, .contact-tag-add, .contact-tag-menu, #photoInput, .edit-url-hint, .delete-row-hint, .delete-job-hint, .delete-job-date-hint, .delete-job-header-hint, .delete-job-desc-hint, .delete-skill-group-hint, .delete-education-hint, .delete-photo-hint";
 
 export function stripResumeEditorUI(root: ParentNode | null | undefined): void {
   if (!root || !("querySelectorAll" in root)) return;
@@ -58,41 +70,47 @@ export function measureMainContentHeight(main: Element | null): number {
   return Math.max(mainEl.scrollHeight, mainEl.offsetHeight, bottom + pad, 1100);
 }
 
-function syncSidebarBackgroundForExport(clonedDoc: Document, totalHeight: number): void {
+/** Same sidebar height + 32% background as print preview (`applyPrintSidebarHeight`). */
+function syncSidebarBackgroundForExport(clonedDoc: Document): void {
   const resume = clonedDoc.getElementById("resume");
-  const main = clonedDoc.querySelector(".main-content");
+  const container = clonedDoc.getElementById("resume-container");
+  const main = resume?.querySelector(".main-content") ?? null;
   if (!resume || !main) return;
 
   ensureSidebarBackground(resume);
   const bg = resume.querySelector(".resume-sidebar-bg");
   const sidebar = resume.querySelector(".sidebar");
-  let height = totalHeight;
-  if (!height || height < 100) {
-    height = measureMainContentHeight(main);
-  }
 
-  const heightPx = `${height}px`;
-  const container = clonedDoc.getElementById("resume-container");
-
-  if (container) {
-    container.style.setProperty("height", heightPx, "important");
-    container.style.setProperty("min-height", heightPx, "important");
-    container.style.setProperty("overflow", "hidden", "important");
-  }
+  const totalH = resolvePrintDocumentHeight(main, resume, container);
+  const heightPx = `${totalH}px`;
+  const pageH = getPrintPageHeightPx(resume, container);
+  const singlePage = pageH > 0 && totalH <= pageH + 2;
 
   resume.style.setProperty("position", "relative", "important");
-  resume.style.setProperty("height", heightPx, "important");
   resume.style.setProperty("min-height", heightPx, "important");
+  resume.style.setProperty("height", "auto", "important");
+  if (singlePage) {
+    resume.style.setProperty("max-height", heightPx, "important");
+    resume.style.setProperty("overflow", "hidden", "important");
+  }
+
+  if (container) {
+    container.style.setProperty("min-height", heightPx, "important");
+    if (singlePage) {
+      container.style.setProperty("max-height", heightPx, "important");
+      container.style.setProperty("overflow", "hidden", "important");
+    }
+  }
 
   if (bg instanceof HTMLElement) {
     bg.style.setProperty("position", "absolute", "important");
     bg.style.setProperty("top", "0", "important");
     bg.style.setProperty("right", "0", "important");
     bg.style.setProperty("bottom", "auto", "important");
-    bg.style.setProperty("left", "auto", "important");
-    bg.style.setProperty("width", `${PDF_SIDEBAR_WIDTH_PX}px`, "important");
+    bg.style.setProperty("width", "32%", "important");
     bg.style.setProperty("height", heightPx, "important");
-    bg.style.setProperty("background-color", "#2C3E50", "important");
+    bg.style.setProperty("min-height", heightPx, "important");
+    bg.style.setProperty("background-color", "#2c3e50", "important");
     bg.style.setProperty("z-index", "0", "important");
     bg.style.setProperty("pointer-events", "none", "important");
   }
@@ -102,73 +120,218 @@ function syncSidebarBackgroundForExport(clonedDoc: Document, totalHeight: number
     sidebar.style.setProperty("z-index", "1", "important");
     sidebar.style.setProperty("background", "transparent", "important");
     sidebar.style.setProperty("min-height", heightPx, "important");
-    sidebar.style.setProperty("height", heightPx, "important");
   }
 }
 
-function injectResumeExportStyles(clonedDoc: Document): void {
-  const style = clonedDoc.createElement("style");
-  style.textContent = `
-    html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; color-scheme: light; }
-    .resume-editor-chrome, [data-slot="dialog-overlay"], [data-slot="dialog-content"], [data-slot="alert-dialog-overlay"], [data-slot="alert-dialog-content"] { display: none !important; }
-    #resume-container {
-      margin: 0 !important;
-      padding: 0 !important;
-      max-width: none !important;
-      width: ${PDF_PAGE_WIDTH_PX}px !important;
-      box-shadow: none !important;
-      background: #fff !important;
-      overflow: hidden !important;
+const RESUME_EXPORT_CSS_PATH = "/resume-export.css";
+
+function loadStylesheet(doc: Document, href: string): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const link = doc.createElement("link");
+    link.rel = "stylesheet";
+    link.href = href;
+    link.onload = () => resolve();
+    link.onerror = () => reject(new Error(`无法加载样式：${href}`));
+    doc.head.appendChild(link);
+  });
+}
+
+/** Same DOM + CSS stack as preview dialog, isolated from Tailwind lab/oklch (no editor flash). */
+async function mountResumeExportSandbox(clone: HTMLElement): Promise<{
+  target: HTMLElement;
+  cleanup: () => void;
+}> {
+  const iframe = document.createElement("iframe");
+  iframe.setAttribute("aria-hidden", "true");
+  iframe.setAttribute("title", "");
+  iframe.style.cssText =
+    "position:fixed;left:-10000px;top:0;width:920px;height:1px;border:0;opacity:0;pointer-events:none;visibility:hidden";
+  document.body.appendChild(iframe);
+
+  const doc = iframe.contentDocument;
+  if (!doc?.body) {
+    iframe.remove();
+    throw new Error("无法创建导出环境");
+  }
+
+  doc.documentElement.lang = document.documentElement.lang || "zh-CN";
+  doc.body.style.margin = "0";
+  doc.body.style.background = "#fff";
+
+  await loadStylesheet(doc, RESUME_EXPORT_CSS_PATH);
+
+  const wrap = doc.createElement("div");
+  wrap.className = "resume-preview-content";
+  wrap.style.margin = "0 auto";
+  wrap.style.maxWidth = "900px";
+  wrap.style.background = "#fff";
+  wrap.appendChild(clone);
+  doc.body.appendChild(wrap);
+
+  const target = wrap.querySelector("#resume-container");
+  if (!(target instanceof HTMLElement)) {
+    iframe.remove();
+    throw new Error("导出克隆缺少 #resume-container");
+  }
+
+  syncSidebarBackgroundForExport(doc);
+  alignSidebarInfoRowsForExport(doc);
+  await rasterizeContactIconsForExport(doc);
+
+  prepareExportLinkAnchors(target);
+  await waitExportLayoutReady(target);
+  prepareExportLinkAnchors(target);
+
+  return {
+    target,
+    cleanup: () => iframe.remove(),
+  };
+}
+
+async function waitExportLayoutReady(target: HTMLElement): Promise<void> {
+  const fontReady = typeof document !== "undefined" ? document.fonts?.ready : undefined;
+  if (fontReady) await fontReady.catch(() => undefined);
+  await new Promise<void>((resolve) => {
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+  });
+  void target.offsetHeight;
+}
+
+function applyExportCloneDocumentLayout(clonedDoc: Document): void {
+  syncSidebarBackgroundForExport(clonedDoc);
+  alignSidebarInfoRowsForExport(clonedDoc);
+  const container = clonedDoc.getElementById("resume-container");
+  if (container instanceof HTMLElement) {
+    prepareExportLinkAnchors(container);
+  }
+}
+
+async function rasterizeResumeElement(element: HTMLElement): Promise<HTMLCanvasElement> {
+  const html2canvas = (await import("html2canvas")).default;
+  const captureWidth = Math.max(element.offsetWidth, element.scrollWidth, 900);
+  return html2canvas(element, {
+    scale: PDF_CANVAS_SCALE,
+    useCORS: true,
+    backgroundColor: "#ffffff",
+    logging: false,
+    scrollX: 0,
+    scrollY: 0,
+    width: captureWidth,
+    windowWidth: captureWidth,
+    onclone: (clonedDoc) => {
+      applyExportCloneDocumentLayout(clonedDoc);
+    },
+  });
+}
+
+function addPdfLinkAnnotationsForPage(
+  pdf: { link: (x: number, y: number, w: number, h: number, options: { url: string }) => void },
+  links: PdfLinkRect[],
+  canvas: HTMLCanvasElement,
+  pageTopPx: number,
+  sliceHeight: number,
+  pageWidthMm: number,
+  renderHeightMm: number,
+): void {
+  const slice = {
+    pageTopPx,
+    sliceHeight,
+    canvasWidth: canvas.width,
+    pageWidthMm,
+    renderHeightMm,
+  };
+
+  for (const link of links) {
+    const anno = pdfLinkAnnotationMm(link, slice);
+    if (!anno) continue;
+    pdf.link(anno.x, anno.y, anno.w, anno.h, { url: anno.href });
+  }
+}
+
+async function saveCanvasAsPdf(
+  canvas: HTMLCanvasElement,
+  filename: string,
+  links: PdfLinkRect[],
+): Promise<void> {
+  const { jsPDF } = await import("jspdf");
+  const pdf = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
+  const pageWidth = pdf.internal.pageSize.getWidth();
+  const pageHeight = pdf.internal.pageSize.getHeight();
+  const pxFullHeight = canvas.height;
+  const pxPageHeight = Math.floor(canvas.width * (pageHeight / pageWidth));
+  const sample = canvas.getContext("2d")?.getImageData(0, 0, canvas.width, canvas.height);
+  const isBlankRow = sample
+    ? (y: number) => canvasRowIsBlank(sample.data, canvas.width, y)
+    : () => false;
+  const pageEnds = choosePageSliceEnds(pxFullHeight, pxPageHeight, isBlankRow);
+  const contentRowCount = (start: number, end: number) => {
+    let count = 0;
+    for (let y = start; y < end; y++) {
+      if (!isBlankRow(y)) count++;
+      if (count >= 12) break;
     }
-    #resume, .resume {
-      position: relative !important;
-      display: grid !important;
-      grid-template-columns: ${PDF_MAIN_WIDTH_PX}px ${PDF_SIDEBAR_WIDTH_PX}px !important;
-      align-items: stretch !important;
-      width: ${PDF_PAGE_WIDTH_PX}px !important;
-      margin: 0 !important;
-      padding: 0 !important;
-      background: #fff !important;
-      overflow: hidden !important;
-      box-sizing: border-box !important;
+    return count;
+  };
+  const slices = contentPageSlices(pageEnds, contentRowCount);
+
+  let emitted = 0;
+  for (const { start: pageTopPx, end: pageEnd } of slices) {
+    const sliceHeight = pageEnd - pageTopPx;
+    if (sliceHeight <= 0) continue;
+    const pageCanvas = document.createElement("canvas");
+    pageCanvas.width = canvas.width;
+    pageCanvas.height = sliceHeight;
+    const ctx = pageCanvas.getContext("2d");
+    if (!ctx) break;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, pageCanvas.width, pageCanvas.height);
+    ctx.drawImage(
+      canvas,
+      0,
+      pageTopPx,
+      canvas.width,
+      sliceHeight,
+      0,
+      0,
+      canvas.width,
+      sliceHeight,
+    );
+    const imgData = pageCanvas.toDataURL("image/jpeg", PDF_JPEG_QUALITY);
+    if (emitted > 0) pdf.addPage();
+    const renderHeight = (sliceHeight * pageWidth) / canvas.width;
+    pdf.addImage(imgData, "JPEG", 0, 0, pageWidth, renderHeight);
+    if (renderHeight < pageHeight - 0.5) {
+      const sidebarX = pageWidth * RESUME_GRID_MAIN_FRACTION;
+      pdf.setFillColor(44, 62, 80);
+      pdf.rect(sidebarX, renderHeight, pageWidth - sidebarX, pageHeight - renderHeight, "F");
     }
-    .resume-sidebar-bg {
-      position: absolute !important;
-      top: 0 !important;
-      right: 0 !important;
-      width: ${PDF_SIDEBAR_WIDTH_PX}px !important;
-      background-color: #2C3E50 !important;
-      z-index: 0 !important;
-      pointer-events: none !important;
-    }
-    .main-content {
-      grid-column: 1 !important;
-      grid-row: 1 !important;
-      width: auto !important;
-      max-width: none !important;
-      min-width: 0 !important;
-      box-sizing: border-box !important;
-      background: #fff !important;
-      color: #333 !important;
-    }
-    .sidebar {
-      position: relative !important;
-      z-index: 1 !important;
-      grid-column: 2 !important;
-      grid-row: 1 !important;
-      align-self: stretch !important;
-      width: auto !important;
-      max-width: none !important;
-      box-sizing: border-box !important;
-      background: transparent !important;
-      color: #fff !important;
-    }
-    .add-btn, .contact-tag-add, .contact-tag-menu, #photoInput,
-    .edit-url-hint, .delete-row-hint, .delete-job-hint, .delete-job-desc-hint, .delete-skill-group-hint, .add-job-desc-btn, .photo-box .placeholder { display: none !important; }
-    .photo-box { cursor: default !important; border-color: transparent !important; }
-    [contenteditable] { outline: none !important; }
-  `;
-  clonedDoc.head.appendChild(style);
+    addPdfLinkAnnotationsForPage(
+      pdf,
+      links,
+      canvas,
+      pageTopPx,
+      sliceHeight,
+      pageWidth,
+      renderHeight,
+    );
+    emitted++;
+  }
+
+  const bytes = new Uint8Array(pdf.output("arraybuffer"));
+  downloadPdfBytes(bytes, filename);
+}
+
+function downloadPdfBytes(bytes: Uint8Array, filename: string): void {
+  const blob = new Blob([Uint8Array.from(bytes)], { type: "application/pdf" });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = filename;
+  anchor.rel = "noopener";
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  URL.revokeObjectURL(url);
 }
 
 function isSidebarPixel(pixel: Uint8ClampedArray): boolean {
@@ -225,7 +388,7 @@ function findSidebarColumn(
       break;
     }
   }
-  if (left < 0) left = Math.round((width * PDF_MAIN_WIDTH_PX) / PDF_PAGE_WIDTH_PX);
+  if (left < 0) left = Math.round(width * RESUME_GRID_MAIN_FRACTION);
 
   const probeX = Math.min(width - 4, left + 24);
   let bottom = -1;
@@ -264,8 +427,8 @@ function extendSidebarCanvas(canvas: HTMLCanvasElement): HTMLCanvasElement {
   const probeCtx = probe.getContext("2d");
   if (!probeCtx) return canvas;
   probeCtx.drawImage(canvas, 0, 0);
+  const left = Math.round(canvas.width * RESUME_GRID_MAIN_FRACTION);
   const column = findSidebarColumn(probeCtx, canvas.width, canvas.height);
-  const left = Math.max(0, column.left);
   const mainBottom = findMainContentBottom(probeCtx, left, canvas.height);
   const fullHeight = resolvePdfCanvasHeight(canvas, mainBottom, pageCanvasHeight);
   const sourceHeight = Math.min(canvas.height, fullHeight);
@@ -381,72 +544,82 @@ export function applyPrintSidebarHeight(): (() => void) | null {
 }
 
 let printLayoutRestore: (() => void) | null = null;
+let printLinksRestore: (() => void) | null = null;
 
-export function printResume(): void {
-  if (printLayoutRestore) printLayoutRestore();
-  printLayoutRestore = applyPrintSidebarHeight();
-  window.print();
-}
-
-export function onBeforePrint(): void {
-  if (!printLayoutRestore) printLayoutRestore = applyPrintSidebarHeight();
-}
-
-export function onAfterPrint(): void {
+function restorePrintSession(): void {
+  printLinksRestore?.();
+  printLinksRestore = null;
   if (printLayoutRestore) {
     printLayoutRestore();
     printLayoutRestore = null;
   }
 }
 
+export function printResume(): void {
+  restorePrintSession();
+  printLayoutRestore = applyPrintSidebarHeight();
+  printLinksRestore = applyPrintLinkPrepare();
+  window.print();
+}
+
+export function onBeforePrint(): void {
+  if (!printLayoutRestore) printLayoutRestore = applyPrintSidebarHeight();
+  if (!printLinksRestore) printLinksRestore = applyPrintLinkPrepare();
+}
+
+export function onAfterPrint(): void {
+  restorePrintSession();
+}
+
+/** html2pdf / html2canvas / Radix can leave the page unclickable after a failed export. */
+export function releaseExportUiLock(): void {
+  document.body.style.removeProperty("pointer-events");
+  document.body.style.removeProperty("overflow");
+  document.body.style.removeProperty("padding-right");
+  document.documentElement.style.removeProperty("pointer-events");
+  document.querySelectorAll("iframe.html2canvas-container").forEach((el) => el.remove());
+}
+
 export function cloneResumeForPreview(): HTMLElement | null {
   const container = document.getElementById("resume-container");
-  if (!container) return null;
+  const resume = document.getElementById("resume");
+  if (!container || !resume?.innerHTML.trim()) return null;
   const clone = container.cloneNode(true) as HTMLElement;
   stripResumeEditorUI(clone);
+  const clonedResume = clone.querySelector("#resume") as HTMLElement | null;
+  ensureSidebarBackground(clonedResume);
   return clone;
 }
 
 export async function exportResumePdf(): Promise<void> {
-  const element = document.getElementById("resume-container");
-  const resume = document.getElementById("resume");
-  const main = resume?.querySelector(".main-content") ?? null;
-  if (!element || !resume) return;
+  const clone = cloneResumeForPreview();
+  if (!clone) {
+    await appAlert("暂无简历内容，请等待模板加载完成后再导出。", { title: "导出 PDF" });
+    return;
+  }
 
-  const { default: html2pdf } = await import("html2pdf.js");
+  let cleanupSandbox: (() => void) | null = null;
 
-  const contentHeight = measureMainContentHeight(main);
+  try {
+    const { target, cleanup } = await mountResumeExportSandbox(clone);
+    cleanupSandbox = cleanup;
 
-  const opt = {
-    margin: 0,
-    filename: "我的简历.pdf",
-    image: { type: "jpeg", quality: 0.95 },
-    html2canvas: {
-      scale: PDF_CANVAS_SCALE,
-      useCORS: true,
-      backgroundColor: "#ffffff",
-      logging: false,
-      scrollX: 0,
-      scrollY: -window.scrollY,
-      onclone: (clonedDoc: Document) => {
-        injectResumeExportStyles(clonedDoc);
-        clonedDoc.querySelectorAll(EDITOR_ONLY_SELECTOR).forEach((el) => el.remove());
-        const container = clonedDoc.getElementById("resume-container");
-        if (container) stripResumeEditorUI(container);
-        syncSidebarBackgroundForExport(clonedDoc, contentHeight);
-      },
-    },
-    jsPDF: { unit: "mm", format: "a4", orientation: "portrait" as const },
-  };
-
-  const worker = html2pdf().set(opt).from(element).toCanvas();
-  worker
-    .get("canvas")
-    .then((canvas: HTMLCanvasElement) => {
-      worker.prop.canvas = extendSidebarCanvas(canvas);
-      return worker.save();
-    })
-    .catch(() => {
-      void appAlert("导出失败，请重试", { title: "导出 PDF" });
-    });
+    const links = collectPdfLinkRects(target, PDF_CANVAS_SCALE);
+    const canvas = extendSidebarCanvas(await rasterizeResumeElement(target));
+    await saveCanvasAsPdf(canvas, "我的简历.pdf", links);
+  } catch (err) {
+    console.error("[resume-pdf-export]", err);
+    const detail = err instanceof Error ? err.message : String(err);
+    const userMessage = /unsupported color function/i.test(detail)
+      ? "PDF 渲染库不支持当前主题颜色格式。请执行 npm run build:resume-export-css 后刷新重试。"
+      : /resume-export\.css|无法加载样式/i.test(detail)
+        ? "缺少导出样式文件，请在项目根目录运行 npm run build:resume-export-css。"
+        : /canvas|tainted|area|memory|dataurl/i.test(detail)
+          ? "导出失败，内容或图片过大，请缩小头像后重试。"
+          : `导出失败：${detail}`;
+    await appAlert(userMessage, { title: "导出 PDF" });
+  } finally {
+    cleanupSandbox?.();
+    releaseExportUiLock();
+  }
 }

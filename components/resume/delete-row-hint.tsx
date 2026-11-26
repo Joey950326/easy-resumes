@@ -1,6 +1,10 @@
 "use client";
 
-import type { ButtonHTMLAttributes } from "react";
+import type { ComponentProps } from "react";
+
+import { Button } from "@/components/ui/button";
+import { resumeDestroyButtonClass } from "@/lib/resume/resume-editor-button";
+import { cn } from "@/lib/utils";
 
 function DeleteMinusIcon() {
   return (
@@ -17,12 +21,18 @@ function DeleteMinusIcon() {
   );
 }
 
-type DeleteRowHintProps = ButtonHTMLAttributes<HTMLButtonElement>;
+type DeleteRowHintProps = ComponentProps<typeof Button>;
 
 export function DeleteRowHint({ className, type = "button", children, ...props }: DeleteRowHintProps) {
   return (
-    <button type={type} className={className} {...props}>
+    <Button
+      type={type}
+      variant="ghost"
+      size="icon"
+      className={cn(resumeDestroyButtonClass(), className)}
+      {...props}
+    >
       {children ?? <DeleteMinusIcon />}
-    </button>
+    </Button>
   );
 }

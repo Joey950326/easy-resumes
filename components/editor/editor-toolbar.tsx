@@ -1,9 +1,9 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import { useRef, useState } from "react";
 import { Eye, FileDown, Printer, RotateCcw, Save, Upload } from "lucide-react";
 
+import { ResumePreviewDialog } from "@/components/editor/resume-preview-dialog";
 import { useResumeEditorShell } from "@/components/editor/resume-editor-shell";
 import { Button } from "@/components/ui/button";
 import { RESUME_STORAGE_KEY } from "@/lib/resume/constants";
@@ -11,16 +11,9 @@ import {
   fetchDefaultResumeSnapshot,
   parseResumeSnapshotJson,
   saveResumeToLocalStorage,
+  tryPersistResumeSnapshotToLocalStorage,
 } from "@/lib/resume/snapshot";
 import { appAlert, appConfirm } from "@/lib/ui/app-messages";
-
-const ResumePreviewDialog = dynamic(
-  () =>
-    import("@/components/editor/resume-preview-dialog").then((mod) => ({
-      default: mod.ResumePreviewDialog,
-    })),
-  { ssr: false },
-);
 
 export function EditorToolbar() {
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -45,8 +38,22 @@ export function EditorToolbar() {
         try {
           const obj = parseResumeSnapshotJson(raw);
           applyLoadedSnapshot(obj);
-          localStorage.setItem(RESUME_STORAGE_KEY, JSON.stringify(obj, null, 2));
-          await appAlert("已从 JSON 文件加载", { title: "加载成功" });
+          const persist = tryPersistResumeSnapshotToLocalStorage(obj);
+          if (persist.ok) {
+            await appAlert("已从 JSON 文件加载", { title: "加载成功" });
+            return;
+          }
+          if (persist.reason === "quota") {
+            await appAlert(
+              "简历已显示在编辑器中，但体积超过浏览器本地存储上限，未写入自动草稿。请用「保存」下载 JSON 备份，或压缩头像后重试。",
+              { title: "已加载（未写入本地草稿）" },
+            );
+            return;
+          }
+          await appAlert(
+            `简历已显示，但无法写入浏览器本地存储：${persist.message}`,
+            { title: "已加载（未写入本地草稿）" },
+          );
         } catch (err) {
           await appAlert(
             `无法解析 JSON：${err instanceof Error ? err.message : String(err)}`,
@@ -83,17 +90,17 @@ export function EditorToolbar() {
   }
 
   async function handleExportPdf() {
-    const { exportResumePdf } = await import("@/lib/resume/export");
-    await exportResumePdf();
+    const { exportResumePdf, releaseExportUiLock } = await import("@/lib/resume/export");
+    try {
+      await exportResumePdf();
+    } catch {
+      releaseExportUiLock();
+    }
   }
 
   async function handlePrint() {
     const { printResume } = await import("@/lib/resume/export");
     printResume();
-  }
-
-  function preloadPreviewDialog() {
-    void import("@/components/editor/resume-preview-dialog");
   }
 
   function handlePreviewOpen() {
@@ -121,8 +128,6 @@ export function EditorToolbar() {
           type="button"
           variant="outline"
           size="sm"
-          onMouseEnter={preloadPreviewDialog}
-          onFocus={preloadPreviewDialog}
           onClick={handlePreviewOpen}
         >
           <Eye data-icon="inline-start" aria-hidden />

@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 
 import { DeleteRowHint } from "@/components/resume/delete-row-hint";
+import { ResumeAddButton } from "@/components/resume/resume-add-button";
 import { nextResumeEditorId } from "@/lib/resume/editor-id";
 import { appAlert } from "@/lib/ui/app-messages";
 
@@ -57,9 +58,9 @@ export function DescBlockList({
           </li>
         ))}
       </ul>
-      <button type="button" className="add-job-desc-btn add-btn" onClick={addLine}>
+      <ResumeAddButton surface="desc" onClick={addLine}>
         + 增加
-      </button>
+      </ResumeAddButton>
     </>
   );
 }

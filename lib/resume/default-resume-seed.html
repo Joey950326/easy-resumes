@@ -22,13 +22,17 @@
       <div class="section-title">工作经历</div>
       <div id="experience-list">
         <div class="job-item">
-          <span class="delete-job-hint delete-row-hint row-action-hint" role="button" title="删除此工作经历" aria-label="删除此工作经历"></span>
-          <div class="job-date" contenteditable="true">2022/06 - 至今</div>
+          <button type="button" class="delete-job-hint delete-row-hint row-action-hint" title="删除此工作经历" aria-label="删除此工作经历"></button>
+          <div class="job-date-row">
+            <div class="job-date" contenteditable="true">2022/06 - 至今</div>
+            <button type="button" class="delete-job-date-hint delete-row-hint row-action-hint" title="删除时间行" aria-label="删除时间行"></button>
+          </div>
           <div class="job-header">
             <span class="job-title" contenteditable="true">高级全栈开发工程师</span>
             <span class="job-company" contenteditable="true">公司名称 - 城市</span>
           </div>
-          <div class="project-name" contenteditable="true">项目名称 - 简要描述</div>
+          <div class="project-name" contenteditable="true">项目名称</div>
+          <div class="project-intro" contenteditable="true">简要介绍项目背景、规模与个人在其中的角色。</div>
           <ul class="job-desc-list">
             <li class="job-desc-row"><span class="job-desc-text" contenteditable="true">负责需求分析、技术架构设计。</span></li>
             <li class="job-desc-row"><span class="job-desc-text" contenteditable="true">使用 Vue3 + TypeScript 进行前端开发。</span></li>
@@ -38,13 +42,17 @@
           <button type="button" class="add-job-desc-btn add-btn">+ 增加</button>
         </div>
         <div class="job-item">
-          <span class="delete-job-hint delete-row-hint row-action-hint" role="button" title="删除此工作经历" aria-label="删除此工作经历"></span>
-          <div class="job-date" contenteditable="true">2018/01 - 2019/12</div>
+          <button type="button" class="delete-job-hint delete-row-hint row-action-hint" title="删除此工作经历" aria-label="删除此工作经历"></button>
+          <div class="job-date-row">
+            <div class="job-date" contenteditable="true">2018/01 - 2019/12</div>
+            <button type="button" class="delete-job-date-hint delete-row-hint row-action-hint" title="删除时间行" aria-label="删除时间行"></button>
+          </div>
           <div class="job-header">
             <span class="job-title" contenteditable="true">全栈开发工程师</span>
             <span class="job-company" contenteditable="true">公司名称 - 城市</span>
           </div>
           <div class="project-name" contenteditable="true">项目名称</div>
+          <div class="project-intro" contenteditable="true">项目简介</div>
           <ul class="job-desc-list">
             <li class="job-desc-row"><span class="job-desc-text" contenteditable="true">使用 Vue3 进行前端开发，二次封装组件库。</span></li>
             <li class="job-desc-row"><span class="job-desc-text" contenteditable="true">后端使用 Nest.js + MongoDB + Redis。</span></li>
@@ -53,14 +61,16 @@
           <button type="button" class="add-job-desc-btn add-btn">+ 增加</button>
         </div>
       </div>
-      <div class="add-btn" onclick="addExperience()">+ 添加工作经历</div>
+      <button type="button" class="add-btn">+ 添加工作经历</button>
 
       <div class="section-title">专业技能</div>
       <div id="skills">
         <div id="skill-groups">
           <div class="skill-group">
-            <span class="delete-skill-group-hint delete-row-hint row-action-hint" role="button" title="删除此专业" aria-label="删除此专业"></span>
-            <div class="skill-major" contenteditable="true">前端技术</div>
+            <div class="skill-group-header">
+              <div class="skill-major" contenteditable="true">前端技术</div>
+              <button type="button" class="delete-skill-group-hint delete-row-hint row-action-hint" title="删除此专业" aria-label="删除此专业"></button>
+            </div>
             <ul class="job-desc-list">
               <li class="job-desc-row"><span class="job-desc-text" contenteditable="true">Vue3 及周边：Vite、Vue-Router、Pinia、Element-Plus</span></li>
               <li class="job-desc-row"><span class="job-desc-text" contenteditable="true">React 及周边：Redux、React-Router、Mobx</span></li>
@@ -68,8 +78,10 @@
             <button type="button" class="add-job-desc-btn add-btn">+ 增加</button>
           </div>
           <div class="skill-group">
-            <span class="delete-skill-group-hint delete-row-hint row-action-hint" role="button" title="删除此专业" aria-label="删除此专业"></span>
-            <div class="skill-major" contenteditable="true">后端与工程</div>
+            <div class="skill-group-header">
+              <div class="skill-major" contenteditable="true">后端与工程</div>
+              <button type="button" class="delete-skill-group-hint delete-row-hint row-action-hint" title="删除此专业" aria-label="删除此专业"></button>
+            </div>
             <ul class="job-desc-list">
               <li class="job-desc-row"><span class="job-desc-text" contenteditable="true">Node.js、Express、Nest.js、Egg.js</span></li>
               <li class="job-desc-row"><span class="job-desc-text" contenteditable="true">数据库：PostgreSQL、MongoDB、Redis</span></li>
@@ -79,7 +91,7 @@
           </div>
         </div>
       </div>
-      <div class="add-btn" onclick="addSkillGroup()">+ 添加专业</div>
+      <button type="button" class="add-btn">+ 添加专业</button>
     </div>
 
     <!-- 右侧侧边栏 -->
@@ -90,7 +102,7 @@
         <span class="sidebar-info-body" contenteditable="true">上海</span>
       </p>
       <p class="sidebar-info-row employment-status-row">
-        <span class="sidebar-info-icon" aria-hidden="true">👤</span>
+        <span class="sidebar-info-icon employment-status-icon" aria-hidden="true">💼</span>
         <span class="sidebar-info-body" id="employmentStatusTag" contenteditable="true" spellcheck="false">在职</span>
       </p>
       <p class="sidebar-info-row contact-row" data-no-delete="true">
@@ -138,7 +150,15 @@
       </div>
 
       <h3 style="margin-top:28px;">教育经历</h3>
-      <p class="edu-title" contenteditable="true">学士</p>
-      <p contenteditable="true">大学名称  计算机科学与技术</p>
-      <p contenteditable="true" style="color:#ddd;">2006/09 - 2010/07</p>
+      <div id="education-list">
+        <div class="education-item">
+          <div class="education-item-header">
+            <p class="edu-title" contenteditable="true">学士</p>
+            <button type="button" class="delete-education-hint delete-row-hint row-action-hint" title="删除此教育经历" aria-label="删除此教育经历"></button>
+          </div>
+          <p class="edu-school" contenteditable="true">大学名称  计算机科学与技术</p>
+          <p class="edu-period" contenteditable="true" style="color:#ddd;">2006/09 - 2010/07</p>
+        </div>
+      </div>
+      <button type="button" class="add-btn add-education-btn">+ 增加教育经历</button>
     </div>
