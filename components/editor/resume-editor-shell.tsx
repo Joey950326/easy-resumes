@@ -63,7 +63,6 @@ function SnapshotResumeMount({
 export function ResumeEditorProvider({ children }: { children: ReactNode }) {
   const [loadedSnapshot, setLoadedSnapshot] = useState<ResumeSnapshot | null>(null);
   const [mountKey, setMountKey] = useState(0);
-  const restorePrompted = useRef(false);
 
   const applyLoadedSnapshot = useCallback((snapshot: ResumeSnapshot) => {
     setLoadedSnapshot(snapshot);
@@ -71,44 +70,38 @@ export function ResumeEditorProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (restorePrompted.current) return;
-    restorePrompted.current = true;
-
     let cancelled = false;
     const defaultSnapshotPromise = fetchDefaultResumeSnapshot();
 
-    const timer = window.setTimeout(() => {
-      void (async () => {
-        const data = localStorage.getItem(RESUME_STORAGE_KEY);
-        if (
-          data &&
-          (await appConfirm("检测到上次保存的简历，是否加载？", {
-            title: "恢复草稿",
-            confirmLabel: "加载",
-          }))
-        ) {
-          try {
-            applyLoadedSnapshot(parseResumeSnapshotJson(data));
-            return;
-          } catch {
-            /* ignore corrupt draft */
-          }
-        }
-
+    void (async () => {
+      const data = localStorage.getItem(RESUME_STORAGE_KEY);
+      if (
+        data &&
+        (await appConfirm("检测到上次保存的简历，是否加载？", {
+          title: "恢复草稿",
+          confirmLabel: "加载",
+        }))
+      ) {
         try {
-          const defaults = await defaultSnapshotPromise;
-          if (!cancelled) applyLoadedSnapshot(defaults);
+          if (!cancelled) applyLoadedSnapshot(parseResumeSnapshotJson(data));
+          return;
         } catch {
-          if (!cancelled) {
-            await appAlert("无法加载默认模板，请刷新页面重试");
-          }
+          /* ignore corrupt draft */
         }
-      })();
-    }, 0);
+      }
+
+      try {
+        const defaults = await defaultSnapshotPromise;
+        if (!cancelled) applyLoadedSnapshot(defaults);
+      } catch {
+        if (!cancelled) {
+          await appAlert("无法加载默认模板，请刷新页面重试");
+        }
+      }
+    })();
 
     return () => {
       cancelled = true;
-      window.clearTimeout(timer);
     };
   }, [applyLoadedSnapshot]);
 

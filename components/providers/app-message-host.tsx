@@ -53,6 +53,7 @@ export function AppMessageHost() {
   return (
     <AlertDialog
       open={open}
+      modal
       onOpenChange={(nextOpen) => {
         if (!nextOpen && active) {
           if (active.kind === "confirm") finishCurrent(false);
