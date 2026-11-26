@@ -1,18 +1,25 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useRef, useState } from "react";
 import { Eye, FileDown, Printer, RotateCcw, Save, Upload } from "lucide-react";
 
-import { ResumePreviewDialog } from "@/components/editor/resume-preview-dialog";
 import { useResumeEditorShell } from "@/components/editor/resume-editor-shell";
 import { Button } from "@/components/ui/button";
-import { exportResumePdf, printResume } from "@/lib/resume/export";
 import { RESUME_STORAGE_KEY } from "@/lib/resume/constants";
 import {
   fetchDefaultResumeSnapshot,
   parseResumeSnapshotJson,
   saveResumeToLocalStorage,
 } from "@/lib/resume/snapshot";
+
+const ResumePreviewDialog = dynamic(
+  () =>
+    import("@/components/editor/resume-preview-dialog").then((mod) => ({
+      default: mod.ResumePreviewDialog,
+    })),
+  { ssr: false },
+);
 
 export function EditorToolbar() {
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -66,20 +73,43 @@ export function EditorToolbar() {
     }
   }
 
+  async function handleExportPdf() {
+    const { exportResumePdf } = await import("@/lib/resume/export");
+    await exportResumePdf();
+  }
+
+  async function handlePrint() {
+    const { printResume } = await import("@/lib/resume/export");
+    printResume();
+  }
+
+  function preloadPreviewDialog() {
+    void import("@/components/editor/resume-preview-dialog");
+  }
+
+  function handlePreviewOpen() {
+    setPreviewOpen(true);
+  }
+
   return (
-  <>
+    <>
       <ResumePreviewDialog open={previewOpen} onOpenChange={setPreviewOpen} />
       <div className="flex flex-wrap items-center gap-2">
         <Button
           type="button"
           size="sm"
           className="bg-[#3498db] hover:bg-[#2980b9]"
-          onClick={() => exportResumePdf()}
+          onClick={() => void handleExportPdf()}
         >
           <FileDown className="size-4" aria-hidden />
           导出 PDF
         </Button>
-        <Button type="button" variant="secondary" size="sm" onClick={() => printResume()}>
+        <Button
+          type="button"
+          variant="secondary"
+          size="sm"
+          onClick={() => void handlePrint()}
+        >
           <Printer className="size-4" aria-hidden />
           打印 / 另存为 PDF
         </Button>
@@ -87,12 +117,19 @@ export function EditorToolbar() {
           type="button"
           size="sm"
           className="bg-[#8e44ad] hover:bg-[#7d3c98]"
-          onClick={() => setPreviewOpen(true)}
+          onMouseEnter={preloadPreviewDialog}
+          onFocus={preloadPreviewDialog}
+          onClick={handlePreviewOpen}
         >
           <Eye className="size-4" aria-hidden />
           预览
         </Button>
-        <Button type="button" size="sm" className="bg-[#27ae60] hover:bg-[#219a52]" onClick={handleSave}>
+        <Button
+          type="button"
+          size="sm"
+          className="bg-[#27ae60] hover:bg-[#219a52]"
+          onClick={handleSave}
+        >
           <Save className="size-4" aria-hidden />
           保存到本地
         </Button>
@@ -100,7 +137,7 @@ export function EditorToolbar() {
           <Upload className="size-4" aria-hidden />
           加载
         </Button>
-        <Button type="button" variant="secondary" size="sm" onClick={handleReset}>
+        <Button type="button" variant="secondary" size="sm" onClick={() => void handleReset()}>
           <RotateCcw className="size-4" aria-hidden />
           重置模板
         </Button>

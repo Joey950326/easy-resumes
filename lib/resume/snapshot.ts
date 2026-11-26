@@ -89,7 +89,7 @@ export function loadResumeFromLocalStorage(): boolean {
 }
 
 export async function fetchDefaultResumeSnapshot(): Promise<ResumeSnapshot> {
-  const res = await fetch(DEFAULT_RESUME_JSON_PATH, { cache: "no-store" });
+  const res = await fetch(DEFAULT_RESUME_JSON_PATH);
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const obj = (await res.json()) as ResumeSnapshot;
   return parseResumeSnapshotJson(JSON.stringify(obj));

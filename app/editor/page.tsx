@@ -1,37 +1,31 @@
-import Link from "next/link";
-import { FilePenLine } from "lucide-react";
+import dynamic from "next/dynamic";
 
-import { EditorToolbar } from "@/components/editor/editor-toolbar";
-import { ResumePrintLayout } from "@/components/editor/resume-print-layout";
-import {
-  ResumeEditorProvider,
-  ResumeEditorView,
-} from "@/components/editor/resume-editor-shell";
-import { Button } from "@/components/ui/button";
+import { DEFAULT_RESUME_JSON_PATH } from "@/lib/resume/constants";
+
+const EditorPageClient = dynamic(
+  () =>
+    import("@/components/editor/editor-page-client").then((mod) => ({
+      default: mod.EditorPageClient,
+    })),
+  {
+    loading: () => (
+      <div className="flex min-h-screen items-center justify-center bg-[#f0f2f5] text-[#2c3e50]">
+        正在加载编辑器…
+      </div>
+    ),
+  },
+);
 
 export default function EditorPage() {
   return (
-    <ResumeEditorProvider>
-      <ResumePrintLayout />
-      <div className="flex min-h-screen flex-col bg-[#f0f2f5]">
-        <header className="resume-editor-chrome border-b border-[#ddd] bg-white shadow-sm">
-          <div className="mx-auto flex min-h-12 max-w-[940px] flex-wrap items-center justify-between gap-3 px-4 py-2">
-            <div className="flex items-center gap-2">
-              <FilePenLine className="size-5 text-muted-foreground" aria-hidden />
-              <span className="font-semibold text-[#2c3e50]">简历编辑器</span>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <EditorToolbar />
-              <Button asChild variant="ghost" size="sm">
-                <Link href="/">返回首页</Link>
-              </Button>
-            </div>
-          </div>
-        </header>
-        <main className="w-full flex-1 pb-8">
-          <ResumeEditorView />
-        </main>
-      </div>
-    </ResumeEditorProvider>
+    <>
+      <link
+        rel="preload"
+        href={DEFAULT_RESUME_JSON_PATH}
+        as="fetch"
+        crossOrigin="anonymous"
+      />
+      <EditorPageClient />
+    </>
   );
 }

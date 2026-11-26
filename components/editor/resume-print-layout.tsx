@@ -2,15 +2,25 @@
 
 import { useEffect } from "react";
 
-import { onAfterPrint, onBeforePrint } from "@/lib/resume/export";
-
 export function ResumePrintLayout() {
   useEffect(() => {
-    window.addEventListener("beforeprint", onBeforePrint);
-    window.addEventListener("afterprint", onAfterPrint);
+    let cancelled = false;
+    let removeListeners: (() => void) | undefined;
+
+    void import("@/lib/resume/export").then((mod) => {
+      if (cancelled) return;
+      const { onBeforePrint, onAfterPrint } = mod;
+      window.addEventListener("beforeprint", onBeforePrint);
+      window.addEventListener("afterprint", onAfterPrint);
+      removeListeners = () => {
+        window.removeEventListener("beforeprint", onBeforePrint);
+        window.removeEventListener("afterprint", onAfterPrint);
+      };
+    });
+
     return () => {
-      window.removeEventListener("beforeprint", onBeforePrint);
-      window.removeEventListener("afterprint", onAfterPrint);
+      cancelled = true;
+      removeListeners?.();
     };
   }, []);
 

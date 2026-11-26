@@ -1,6 +1,4 @@
-import Link from "next/link";
-
-import { Button } from "@/components/ui/button";
+import { EditorEntryLink } from "@/components/navigation/editor-entry-link";
 
 export default function HomePage() {
   return (
@@ -8,9 +6,9 @@ export default function HomePage() {
       <header className="border-b">
         <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4">
           <span className="font-semibold tracking-tight">Easy Resumes</span>
-          <Button asChild variant="outline" size="sm">
-            <Link href="/editor">进入编辑器</Link>
-          </Button>
+          <EditorEntryLink href="/editor" buttonProps={{ variant: "outline", size: "sm" }}>
+            进入编辑器
+          </EditorEntryLink>
         </div>
       </header>
       <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center gap-6 px-4 py-16">
@@ -22,9 +20,9 @@ export default function HomePage() {
           符合客户端持久化设计。
         </p>
         <div>
-          <Button asChild size="lg">
-            <Link href="/editor">打开编辑器</Link>
-          </Button>
+          <EditorEntryLink href="/editor" buttonProps={{ size: "lg" }}>
+            打开编辑器
+          </EditorEntryLink>
         </div>
       </main>
     </div>

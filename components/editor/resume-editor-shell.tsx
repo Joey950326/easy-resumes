@@ -74,6 +74,8 @@ export function ResumeEditorProvider({ children }: { children: ReactNode }) {
     restorePrompted.current = true;
 
     let cancelled = false;
+    const defaultSnapshotPromise = fetchDefaultResumeSnapshot();
+
     const timer = window.setTimeout(() => {
       void (async () => {
         const data = localStorage.getItem(RESUME_STORAGE_KEY);
@@ -87,7 +89,7 @@ export function ResumeEditorProvider({ children }: { children: ReactNode }) {
         }
 
         try {
-          const defaults = await fetchDefaultResumeSnapshot();
+          const defaults = await defaultSnapshotPromise;
           if (!cancelled) applyLoadedSnapshot(defaults);
         } catch {
           if (!cancelled) {
