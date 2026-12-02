@@ -1,4 +1,5 @@
 import dynamic from "next/dynamic";
+import { Suspense } from "react";
 
 import { DEFAULT_RESUME_JSON_PATH } from "@/lib/resume/constants";
 
@@ -25,7 +26,15 @@ export default function EditorPage() {
         as="fetch"
         crossOrigin="anonymous"
       />
-      <EditorPageClient />
+      <Suspense
+        fallback={
+          <div className="marketing-app flex min-h-screen items-center justify-center text-[var(--doodle-muted)]">
+            Loading…
+          </div>
+        }
+      >
+        <EditorPageClient />
+      </Suspense>
     </>
   );
 }

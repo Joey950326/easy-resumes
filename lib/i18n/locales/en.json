@@ -4,10 +4,35 @@
     "description": "Edit and export resumes in the browser — your data stays on your device."
   },
   "home": {
+    "brandTitle": "Easy Resume",
+    "brandSub": "Online résumé editor",
+    "eyebrow": "Pick a template",
+    "headline": "Choose a template, edit on the preview",
+    "subcopy": "Free dual-column layout matches the real editor; Pro styling on the creative card is display-only. Data stays on your device.",
+    "useTemplate": "Use template",
+    "unlockTemplate": "Unlock to use",
+    "freeTag": "Free",
+    "proTag": "Pro",
+    "lockedLabel": "Locked",
     "enterEditor": "Open editor",
     "openEditor": "Open editor",
-    "headline": "Edit your résumé in the browser",
-    "subcopy": "Data stays on your device (localStorage and JSON files). Nothing is uploaded to a server. Static site with client-only persistence."
+    "templates": {
+      "classic": {
+        "name": "Clean single column",
+        "desc": "Clear hierarchy and dividers — great for most roles on one page.",
+        "tags": ["Clean", "Single", "General"]
+      },
+      "two": {
+        "name": "Pro dual column",
+        "desc": "Dark sidebar for contacts and skills; matches the live résumé layout.",
+        "tags": ["Two-col", "Pro", "Sidebar"]
+      },
+      "creative": {
+        "name": "Creative band",
+        "desc": "Accent header band — fits design, ops, and content roles (Pro display).",
+        "tags": ["Creative", "Accent", "Design"]
+      }
+    }
   },
   "toolbar": {
     "exportPdf": "Export PDF",
@@ -21,7 +46,10 @@
   },
   "editor": {
     "title": "Résumé editor",
-    "backHome": "Back to home",
+    "backHome": "Back to templates",
+    "hintBar": "WYSIWYG",
+    "hintTitle": "Click to edit",
+    "hintBody": "— Edit text in place; add or remove experience, skills, and education entries.",
     "loading": "Loading editor…",
     "loadingResume": "Loading résumé…"
   },

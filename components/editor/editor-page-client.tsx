@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { FilePenLine } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
+import { useSearchParams } from "next/navigation";
 import { useTranslation } from "react-i18next";
 
 import { EditorToolbar } from "@/components/editor/editor-toolbar";
@@ -10,31 +11,53 @@ import {
   ResumeEditorProvider,
   ResumeEditorView,
 } from "@/components/editor/resume-editor-shell";
-import { Button } from "@/components/ui/button";
+import { LocalePill } from "@/components/marketing/locale-pill";
+import {
+  parseTemplateSkin,
+  templateSkinNameKey,
+} from "@/lib/marketing/template-skin";
 
 export function EditorPageClient() {
   const { t } = useTranslation("app");
+  const searchParams = useSearchParams();
+  const skin = parseTemplateSkin(searchParams.get("skin"));
+  const templateName = t(templateSkinNameKey(skin));
 
   return (
     <ResumeEditorProvider>
       <ResumePrintLayout />
-      <div className="flex min-h-screen flex-col bg-muted">
-        <header className="resume-editor-chrome border-b border-border bg-card shadow-sm">
-          <div className="mx-auto flex min-h-12 max-w-[940px] flex-wrap items-center justify-between gap-3 px-4 py-2">
-            <div className="flex items-center gap-2">
-              <FilePenLine className="size-5 text-muted-foreground" aria-hidden />
-              <span className="font-semibold text-foreground">{t("editor.title")}</span>
-            </div>
+      <div className="marketing-app editor-shell-doodle">
+        <header className="editor-topbar resume-editor-chrome">
+          <div className="editor-topbar-inner">
             <div className="flex flex-wrap items-center gap-2">
+              <Link
+                href="/"
+                className="doodle-btn doodle-btn-secondary doodle-btn-sm inline-flex"
+                aria-label={t("editor.backHome")}
+              >
+                <ChevronLeft className="size-4" aria-hidden />
+              </Link>
+              <div className="editor-meta grid gap-0.5">
+                <strong>{templateName}</strong>
+                <span>{t("editor.hintBar")}</span>
+              </div>
+            </div>
+            <div className="ml-auto flex flex-wrap items-center gap-2">
               <EditorToolbar />
-              <Button asChild variant="ghost" size="sm">
-                <Link href="/">{t("editor.backHome")}</Link>
-              </Button>
+              <LocalePill />
             </div>
           </div>
         </header>
-        <main className="w-full flex-1 pb-8">
-          <ResumeEditorView />
+        <main className="editor-stage-doodle w-full flex-1">
+          <div className="editor-hint-doodle resume-editor-chrome">
+            <div>
+              <strong className="text-[var(--doodle-accent)]">{t("editor.hintTitle")}</strong>
+              <span> {t("editor.hintBody")}</span>
+            </div>
+          </div>
+          <div className="editor-resume-shell">
+            <ResumeEditorView />
+          </div>
         </main>
       </div>
     </ResumeEditorProvider>

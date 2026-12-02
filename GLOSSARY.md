@@ -24,6 +24,10 @@ _Avoid_: App language, site language (too broad)
 The bundled static **Resume snapshot** used when the editor loads with no draft or when the user confirms reset. One asset per **UI locale**: English at `default-resume.json`, Chinese at `default-resume.zh-CN.json`. Fetched from the site origin, not from user upload.
 _Avoid_: Template file, seed HTML (build-time sources only)
 
+**Template card (marketing)**:
+A home-page card that previews a resume layout style (e.g. classic, dual-column, creative). Thumbnails and Free/Pro labels may follow product design; only navigation and copy are real. Choosing a card does not switch **Resume document** structure—all paths open the same editor and snapshot.
+_Avoid_: Template (alone—still reserved for a future multi-layout product sense)
+
 **Contact link row**:
 A sidebar row with icon, label, and URL; supports inline URL edit and optional delete.
 _Avoid_: Tag (ambiguous with status/employment tags)

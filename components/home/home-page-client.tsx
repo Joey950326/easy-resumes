@@ -2,33 +2,28 @@
 
 import { useTranslation } from "react-i18next";
 
-import { EditorEntryLink } from "@/components/navigation/editor-entry-link";
-import { LocaleSwitcher } from "@/components/editor/locale-switcher";
+import { LocalePill } from "@/components/marketing/locale-pill";
+import { MarketingBrand } from "@/components/marketing/marketing-brand";
+import { TemplateGrid } from "@/components/marketing/template-grid";
 
 export function HomePageClient() {
   const { t } = useTranslation("app");
 
   return (
-    <div className="flex flex-1 flex-col">
-      <header className="border-b">
-        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-4 px-4">
-          <span className="font-semibold tracking-tight">Easy Resumes</span>
-          <div className="flex items-center gap-2">
-            <LocaleSwitcher />
-            <EditorEntryLink href="/editor" buttonProps={{ variant: "outline", size: "sm" }}>
-              {t("home.enterEditor")}
-            </EditorEntryLink>
-          </div>
+    <div className="marketing-app home-shell">
+      <header className="home-header">
+        <div className="home-header-inner">
+          <MarketingBrand />
+          <LocalePill />
         </div>
       </header>
-      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center gap-6 px-4 py-16">
-        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{t("home.headline")}</h1>
-        <p className="max-w-xl text-lg text-muted-foreground">{t("home.subcopy")}</p>
-        <div>
-          <EditorEntryLink href="/editor" buttonProps={{ size: "lg" }}>
-            {t("home.openEditor")}
-          </EditorEntryLink>
+      <main className="home-main">
+        <div className="home-hero">
+          <p className="home-eyebrow">{t("home.eyebrow")}</p>
+          <h1>{t("home.headline")}</h1>
+          <p>{t("home.subcopy")}</p>
         </div>
+        <TemplateGrid />
       </main>
     </div>
   );

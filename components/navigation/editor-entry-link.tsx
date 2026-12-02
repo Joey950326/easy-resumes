@@ -12,7 +12,7 @@ type EditorEntryLinkProps = {
   buttonProps?: Omit<ComponentProps<typeof Button>, "asChild" | "children">;
 };
 
-function preloadEditorRoute() {
+export function preloadEditorRoute() {
   if (typeof window === "undefined") return;
   void import("@/components/editor/editor-page-client");
   void fetch(DEFAULT_RESUME_JSON_PATH, { credentials: "same-origin" });

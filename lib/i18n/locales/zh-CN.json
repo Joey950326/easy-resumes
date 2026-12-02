@@ -4,10 +4,35 @@
     "description": "在浏览器中编辑并导出简历，数据保存在您的设备上。"
   },
   "home": {
+    "brandTitle": "Easy Resume",
+    "brandSub": "在线简历编辑",
+    "eyebrow": "Pick a template",
+    "headline": "选一套模板，直接点选编辑简历",
+    "subcopy": "免费双栏版式与真实编辑器一致；创意侧栏 Pro 样式仅作展示。数据保存在本机。",
+    "useTemplate": "使用此模板",
+    "unlockTemplate": "解锁后使用",
+    "freeTag": "免费",
+    "proTag": "Pro",
+    "lockedLabel": "已锁定",
     "enterEditor": "进入编辑器",
     "openEditor": "打开编辑器",
-    "headline": "在浏览器里编辑简历",
-    "subcopy": "数据保存在本机（localStorage 与 JSON 文件），不会上传到服务器。静态站点，符合客户端持久化设计。"
+    "templates": {
+      "classic": {
+        "name": "简洁单栏",
+        "desc": "清晰标题层级与分隔线，适合大多数岗位与一页纸投递。",
+        "tags": ["简洁", "单栏", "通用"]
+      },
+      "two": {
+        "name": "双栏专业",
+        "desc": "深色侧栏承载联系方式与技能，与当前真实简历版式一致。",
+        "tags": ["双栏", "专业", "侧栏"]
+      },
+      "creative": {
+        "name": "创意侧栏",
+        "desc": "顶部色带与强调色标题，适合设计、运营与内容向岗位（Pro 展示）。",
+        "tags": ["创意", "强调色", "设计向"]
+      }
+    }
   },
   "toolbar": {
     "exportPdf": "导出 PDF",
@@ -21,7 +46,10 @@
   },
   "editor": {
     "title": "简历编辑器",
-    "backHome": "返回首页",
+    "backHome": "返回模板",
+    "hintBar": "所见即所得",
+    "hintTitle": "点选编辑",
+    "hintBody": "— 点击预览中的文字即可修改；经历、技能与教育条目可增删。",
     "loading": "正在加载编辑器…",
     "loadingResume": "正在加载简历模板…"
   },

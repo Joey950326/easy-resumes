@@ -1,0 +1,438 @@
+/* OpenDesign doodle marketing shell — Editor chrome + home; not exported to PDF. */
+
+:root {
+  --doodle-bg: #fff8d7;
+  --doodle-surface: #ffffff;
+  --doodle-surface-warm: #ffef9f;
+  --doodle-fg: #1d1836;
+  --doodle-fg-2: #4c426c;
+  --doodle-muted: #796f91;
+  --doodle-meta: #ff6b00;
+  --doodle-border: #eadfba;
+  --doodle-border-soft: #f5eccd;
+  --doodle-accent: #ff6b00;
+  --doodle-accent-on: #ffffff;
+  --doodle-container-max: 1180px;
+  --doodle-editor-max: 920px;
+  --doodle-header-h: 72px;
+  --doodle-focus-ring: 0 0 0 4px rgba(255, 107, 0, 0.26);
+}
+
+.marketing-app {
+  min-height: 100vh;
+  color: var(--doodle-fg);
+  background:
+    radial-gradient(circle at 12% 8%, rgba(255, 107, 0, 0.08), transparent 28%),
+    radial-gradient(circle at 88% 0%, rgba(255, 239, 159, 0.7), transparent 34%),
+    linear-gradient(160deg, #fff8d7 0%, #ffef9f 48%, #ffffff 100%);
+}
+
+.marketing-app .doodle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0 1.25rem;
+  border: 1px solid transparent;
+  border-radius: 1rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    transform 150ms ease;
+}
+
+.marketing-app .doodle-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--doodle-focus-ring);
+}
+
+.marketing-app .doodle-btn-primary {
+  background: var(--doodle-accent);
+  color: var(--doodle-accent-on);
+}
+
+.marketing-app .doodle-btn-primary:hover {
+  filter: brightness(0.95);
+  transform: translateY(-1px);
+}
+
+.marketing-app .doodle-btn-secondary {
+  background: var(--doodle-surface);
+  color: var(--doodle-fg);
+  border-color: var(--doodle-border);
+  box-shadow: 0 0 0 1px var(--doodle-border);
+}
+
+.marketing-app .doodle-btn-secondary:hover {
+  border-color: var(--doodle-accent);
+  color: var(--doodle-accent);
+}
+
+.marketing-app .doodle-btn-ghost {
+  background: transparent;
+  color: var(--doodle-fg-2);
+}
+
+.marketing-app .doodle-btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.55);
+  color: var(--doodle-fg);
+}
+
+.marketing-app .doodle-btn-sm {
+  min-height: 36px;
+  padding: 0 0.75rem;
+  font-size: 0.75rem;
+}
+
+.home-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  backdrop-filter: blur(10px);
+  background: color-mix(in oklab, var(--doodle-bg), transparent 28%);
+  border-bottom: 1px solid color-mix(in oklab, var(--doodle-border), transparent 40%);
+}
+
+.home-header-inner,
+.home-main {
+  width: min(100% - 48px, var(--doodle-container-max));
+  margin-inline: auto;
+}
+
+.home-header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: var(--doodle-header-h);
+  padding-block: 0.75rem;
+}
+
+.home-hero {
+  padding: clamp(36px, 6vw, 72px) 0 2rem;
+  display: grid;
+  gap: 1rem;
+  max-width: 720px;
+}
+
+.home-eyebrow {
+  margin: 0;
+  color: var(--doodle-meta);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.home-hero h1 {
+  margin: 0;
+  font-size: clamp(2.5rem, 6vw, 4rem);
+  line-height: 1.06;
+  letter-spacing: -0.025em;
+  font-weight: 760;
+  max-width: 14ch;
+}
+
+.home-hero p {
+  margin: 0;
+  color: var(--doodle-fg-2);
+  font-size: 1.125rem;
+  max-width: 46ch;
+}
+
+.template-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+  padding-bottom: 3rem;
+}
+
+@media (max-width: 1100px) {
+  .template-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .template-grid {
+    grid-template-columns: 1fr;
+  }
+  .home-header-inner,
+  .home-main {
+    width: min(100% - 32px, var(--doodle-container-max));
+  }
+  .home-hero h1 {
+    max-width: none;
+    font-size: 2.5rem;
+  }
+}
+
+.template-card {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  text-align: left;
+  padding: 0;
+  border: 1px solid var(--doodle-border);
+  border-radius: 1.5rem;
+  background: color-mix(in oklab, var(--doodle-surface), transparent 4%);
+  box-shadow: 0 18px 44px rgba(29, 24, 54, 0.14);
+  overflow: hidden;
+  color: inherit;
+  transition:
+    transform 240ms ease,
+    border-color 150ms ease,
+    box-shadow 240ms ease;
+}
+
+.template-card:hover {
+  transform: translateY(-4px);
+  border-color: color-mix(in oklab, var(--doodle-accent), white 35%);
+  box-shadow: 0 22px 48px rgba(29, 24, 54, 0.16);
+}
+
+.template-card:focus-visible {
+  outline: none;
+  box-shadow: var(--doodle-focus-ring), 0 18px 44px rgba(29, 24, 54, 0.14);
+}
+
+.template-card.is-locked {
+  border-style: dashed;
+}
+
+.template-card.is-featured {
+  border-color: color-mix(in oklab, var(--doodle-accent), white 50%);
+}
+
+.template-preview {
+  position: relative;
+  min-height: 220px;
+  padding: 1.25rem;
+  background: linear-gradient(
+    180deg,
+    var(--doodle-surface-warm),
+    color-mix(in oklab, var(--doodle-surface), white 30%)
+  );
+  border-bottom: 1px solid var(--doodle-border-soft);
+}
+
+.template-card.is-locked .template-preview-sheet {
+  filter: blur(2.5px) saturate(0.85);
+  opacity: 0.72;
+  transform: scale(0.98);
+}
+
+.lock-badge {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 0 10px;
+  border-radius: 9999px;
+  background: #1d1836;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.template-body {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1.25rem;
+  align-content: start;
+}
+
+.template-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.template-tag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0 10px;
+  border-radius: 9999px;
+  background: var(--doodle-surface-warm);
+  border: 1px solid var(--doodle-border-soft);
+  color: var(--doodle-fg-2);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.template-tag-pro {
+  background: #1d1836;
+  border-color: #1d1836;
+  color: #fff;
+}
+
+.template-tag-free {
+  background: color-mix(in oklab, #2e9d57, white 82%);
+  border-color: color-mix(in oklab, #2e9d57, white 55%);
+  color: #166534;
+}
+
+.template-body h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  line-height: 1.15;
+}
+
+.template-body p {
+  margin: 0;
+  color: var(--doodle-muted);
+  font-size: 0.875rem;
+}
+
+.template-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 0.5rem;
+  color: var(--doodle-accent);
+  font-weight: 800;
+  font-size: 0.875rem;
+}
+
+.template-preview-sheet {
+  width: min(100%, 180px);
+  margin-inline: auto;
+  aspect-ratio: 210 / 297;
+  background: #fff;
+  border: 1px solid #e5e2d8;
+  border-radius: 6px;
+  box-shadow: 0 10px 28px rgba(29, 24, 54, 0.12);
+  overflow: hidden;
+  padding: 10px;
+  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: #1f2430;
+  pointer-events: none;
+  font-size: 7px;
+}
+
+.brand-mark {
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: var(--doodle-accent);
+  color: var(--doodle-accent-on);
+  box-shadow: 0 10px 24px rgba(255, 107, 0, 0.28);
+  font-weight: 800;
+  flex: 0 0 auto;
+}
+
+.brand-copy strong {
+  display: block;
+  font-size: 1.125rem;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+
+.brand-copy span {
+  color: var(--doodle-muted);
+  font-size: 0.75rem;
+}
+
+.lang-switch-doodle {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 9999px;
+  background: var(--doodle-surface);
+  border: 1px solid var(--doodle-border);
+  box-shadow: 0 0 0 1px var(--doodle-border);
+}
+
+.editor-shell-doodle {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: 100vh;
+}
+
+.editor-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: color-mix(in oklab, #fff8d7, white 18%);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--doodle-border);
+}
+
+.editor-topbar-inner {
+  width: min(100% - 32px, 1440px);
+  margin-inline: auto;
+  min-height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.editor-stage-doodle {
+  width: min(100% - 32px, var(--doodle-editor-max));
+  margin: 0 auto;
+  padding: 2rem 0 calc(3rem + 24px);
+}
+
+.editor-hint-doodle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px dashed color-mix(in oklab, var(--doodle-accent), white 40%);
+  color: var(--doodle-fg-2);
+  font-size: 0.875rem;
+}
+
+.editor-resume-shell #resume-container {
+  margin: 0 auto;
+  border: 1px solid #e7e1cf;
+  border-radius: 18px;
+  box-shadow: 0 24px 60px rgba(29, 24, 54, 0.14);
+}
+
+.resume-loading-shell {
+  margin: 2rem auto;
+  max-width: var(--doodle-editor-max);
+  padding: 2rem;
+  text-align: center;
+  color: var(--doodle-muted);
+}
+
+.editor-meta strong {
+  font-size: 1.125rem;
+  line-height: 1.1;
+}
+
+.editor-meta span {
+  color: var(--doodle-muted);
+  font-size: 0.75rem;
+}
+
+@media (max-width: 760px) {
+  .editor-meta span {
+    display: none;
+  }
+}

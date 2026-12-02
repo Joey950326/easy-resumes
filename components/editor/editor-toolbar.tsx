@@ -4,7 +4,6 @@ import { useRef, useState } from "react";
 import { Eye, FileDown, Printer, RotateCcw, Save, Upload } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import { LocaleSwitcher } from "@/components/editor/locale-switcher";
 import { ResumePreviewDialog } from "@/components/editor/resume-preview-dialog";
 import { useResumeEditorShell } from "@/components/editor/resume-editor-shell";
 import { Button } from "@/components/ui/button";
@@ -118,17 +117,21 @@ export function EditorToolbar() {
   return (
     <>
       <ResumePreviewDialog open={previewOpen} onOpenChange={setPreviewOpen} />
-      <div className="flex flex-wrap items-center gap-2">
-        <LocaleSwitcher />
-        <Button type="button" size="sm" onClick={() => void handleExportPdf()}>
+      <div className="action-group-doodle flex flex-wrap items-center gap-2">
+        <Button
+          type="button"
+          size="sm"
+          className="doodle-btn doodle-btn-primary doodle-btn-sm border-0 shadow-none"
+          onClick={() => void handleExportPdf()}
+        >
           <FileDown data-icon="inline-start" aria-hidden />
           {t("toolbar.exportPdf")}
         </Button>
         {SHOW_BROWSER_PRINT ? (
           <Button
             type="button"
-            variant="secondary"
             size="sm"
+            className="doodle-btn doodle-btn-secondary doodle-btn-sm border shadow-none"
             onClick={() => void handlePrint()}
           >
             <Printer data-icon="inline-start" aria-hidden />
@@ -137,25 +140,35 @@ export function EditorToolbar() {
         ) : null}
         <Button
           type="button"
-          variant="outline"
           size="sm"
+          className="doodle-btn doodle-btn-secondary doodle-btn-sm border shadow-none"
           onClick={handlePreviewOpen}
         >
           <Eye data-icon="inline-start" aria-hidden />
           {t("toolbar.preview")}
         </Button>
-        <Button type="button" size="sm" onClick={handleSave}>
+        <Button
+          type="button"
+          size="sm"
+          className="doodle-btn doodle-btn-secondary doodle-btn-sm border shadow-none"
+          onClick={handleSave}
+        >
           <Save data-icon="inline-start" aria-hidden />
           {t("toolbar.save")}
         </Button>
-        <Button type="button" variant="secondary" size="sm" onClick={handleLoadClick}>
+        <Button
+          type="button"
+          size="sm"
+          className="doodle-btn doodle-btn-secondary doodle-btn-sm border shadow-none"
+          onClick={handleLoadClick}
+        >
           <Upload data-icon="inline-start" aria-hidden />
           {t("toolbar.load")}
         </Button>
         <Button
           type="button"
-          variant="destructive"
           size="sm"
+          className="doodle-btn doodle-btn-secondary doodle-btn-sm border border-red-300 text-red-700 shadow-none hover:border-red-500 hover:text-red-800"
           onClick={() => void handleReset()}
         >
           <RotateCcw data-icon="inline-start" aria-hidden />
