@@ -154,7 +154,7 @@ async function mountResumeExportSandbox(clone: HTMLElement): Promise<{
     throw new Error("无法创建导出环境");
   }
 
-  doc.documentElement.lang = document.documentElement.lang || "zh-CN";
+  doc.documentElement.lang = document.documentElement.lang || "en";
   doc.body.style.margin = "0";
   doc.body.style.background = "#fff";
 

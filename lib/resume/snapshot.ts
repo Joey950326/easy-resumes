@@ -1,9 +1,14 @@
 import {
-  DEFAULT_RESUME_JSON_PATH,
+  getDefaultResumePath,
+  resolveUiLocale,
+  type UiLocale,
+} from "@/lib/i18n/ui-locale";
+import {
   RESUME_STORAGE_KEY,
   formatResumeDownloadFilename,
 } from "@/lib/resume/constants";
 import { applyResumeSnapshotToDom, rebindResumeAfterLoad } from "@/lib/resume/dom-rebind";
+import { tApp } from "@/lib/i18n/client";
 import { appAlert, appConfirm } from "@/lib/ui/app-messages";
 
 export type ResumeSnapshot = {
@@ -74,7 +79,7 @@ export function getResumeSnapshot(): ResumeSnapshot {
 
 export function applyResumeSnapshot(obj: ResumeSnapshot): boolean {
   if (!obj || typeof obj.html !== "string" || !obj.html.trim()) {
-    void appAlert("无效的简历 JSON：缺少 html 内容");
+    void appAlert(tApp("messages.invalidSnapshot"));
     return false;
   }
   const resume = document.getElementById("resume");
@@ -140,23 +145,34 @@ export function parseResumeSnapshotJson(raw: string): ResumeSnapshot {
 export async function loadResumeFromLocalStorage(): Promise<boolean> {
   const data = localStorage.getItem(RESUME_STORAGE_KEY);
   if (!data) {
-    await appAlert("没有找到已保存的内容");
+    await appAlert(tApp("messages.noSavedContent"));
     return false;
   }
   try {
     const obj = parseResumeSnapshotJson(data);
     if (applyResumeSnapshot(obj)) {
-      await appAlert("已加载浏览器本地存储中的简历", { title: "加载成功" });
+      await appAlert(tApp("messages.loadedFromStorage"), { title: tApp("messages.loadSuccess") });
       return true;
     }
   } catch (err) {
-    await appAlert(`无法解析 JSON：${err instanceof Error ? err.message : String(err)}`);
+    await appAlert(
+      tApp("messages.parseJsonError", {
+        message: err instanceof Error ? err.message : String(err),
+      }),
+    );
   }
   return false;
 }
 
-export async function fetchDefaultResumeSnapshot(): Promise<ResumeSnapshot> {
-  const res = await fetch(DEFAULT_RESUME_JSON_PATH);
+function resolveLocaleForDefault(storage: Storage = localStorage): UiLocale {
+  return resolveUiLocale(storage);
+}
+
+export async function fetchDefaultResumeSnapshot(
+  locale?: UiLocale,
+): Promise<ResumeSnapshot> {
+  const path = getDefaultResumePath(locale ?? resolveLocaleForDefault());
+  const res = await fetch(path);
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const obj = (await res.json()) as ResumeSnapshot;
   return parseResumeSnapshotJson(JSON.stringify(obj));
@@ -164,10 +180,10 @@ export async function fetchDefaultResumeSnapshot(): Promise<ResumeSnapshot> {
 
 export async function resetToDefaultResume(): Promise<boolean> {
   if (
-    !(await appConfirm("确定要加载默认模板吗？当前未保存的内容将丢失。", {
-      title: "重置模板",
+    !(await appConfirm(tApp("messages.resetConfirm"), {
+      title: tApp("messages.resetTitle"),
       destructive: true,
-      confirmLabel: "加载默认模板",
+      confirmLabel: tApp("messages.resetConfirmButton"),
     }))
   ) {
     return false;
@@ -176,12 +192,14 @@ export async function resetToDefaultResume(): Promise<boolean> {
     const obj = await fetchDefaultResumeSnapshot();
     if (applyResumeSnapshot(obj)) {
       localStorage.removeItem(RESUME_STORAGE_KEY);
-      await appAlert("已加载默认模板", { title: "重置成功" });
+      await appAlert(tApp("messages.resetSuccess"), { title: tApp("messages.resetSuccessTitle") });
       return true;
     }
   } catch (err) {
     await appAlert(
-      `无法加载默认模板：${err instanceof Error ? err.message : String(err)}`,
+      tApp("messages.resetLoadError", {
+        message: err instanceof Error ? err.message : String(err),
+      }),
     );
   }
   return false;

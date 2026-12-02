@@ -9,6 +9,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { useTranslation } from "react-i18next";
 
 import "@/components/resume/resume-document.css";
 import { RESUME_STORAGE_KEY } from "@/lib/resume/constants";
@@ -61,6 +62,7 @@ function SnapshotResumeMount({
 }
 
 export function ResumeEditorProvider({ children }: { children: ReactNode }) {
+  const { t } = useTranslation("app");
   const [loadedSnapshot, setLoadedSnapshot] = useState<ResumeSnapshot | null>(null);
   const [mountKey, setMountKey] = useState(0);
 
@@ -77,9 +79,9 @@ export function ResumeEditorProvider({ children }: { children: ReactNode }) {
       const data = localStorage.getItem(RESUME_STORAGE_KEY);
       if (
         data &&
-        (await appConfirm("检测到上次保存的简历，是否加载？", {
-          title: "恢复草稿",
-          confirmLabel: "加载",
+        (await appConfirm(t("messages.restoreDraftConfirm"), {
+          title: t("messages.restoreDraftTitle"),
+          confirmLabel: t("messages.restoreConfirmButton"),
         }))
       ) {
         try {
@@ -95,7 +97,7 @@ export function ResumeEditorProvider({ children }: { children: ReactNode }) {
         if (!cancelled) applyLoadedSnapshot(defaults);
       } catch {
         if (!cancelled) {
-          await appAlert("无法加载默认模板，请刷新页面重试");
+          await appAlert(t("messages.defaultLoadError"));
         }
       }
     })();
@@ -103,7 +105,7 @@ export function ResumeEditorProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [applyLoadedSnapshot]);
+  }, [applyLoadedSnapshot, t]);
 
   const value: ResumeEditorContextValue = {
     applyLoadedSnapshot,
@@ -118,12 +120,13 @@ export function ResumeEditorProvider({ children }: { children: ReactNode }) {
 }
 
 export function ResumeEditorView() {
+  const { t } = useTranslation("app");
   const { loadedSnapshot, mountKey } = useResumeEditorShell();
 
   if (loadedSnapshot === null) {
     return (
       <div className="resume-loading-shell" aria-busy="true">
-        正在加载简历模板…
+        {t("editor.loadingResume")}
       </div>
     );
   }

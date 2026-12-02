@@ -2,7 +2,9 @@
 
 import { useRef, useState } from "react";
 import { Eye, FileDown, Printer, RotateCcw, Save, Upload } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
+import { LocaleSwitcher } from "@/components/editor/locale-switcher";
 import { ResumePreviewDialog } from "@/components/editor/resume-preview-dialog";
 import { useResumeEditorShell } from "@/components/editor/resume-editor-shell";
 import { Button } from "@/components/ui/button";
@@ -19,6 +21,7 @@ import { appAlert, appConfirm } from "@/lib/ui/app-messages";
 const SHOW_BROWSER_PRINT = false;
 
 export function EditorToolbar() {
+  const { t } = useTranslation("app");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
   const { applyLoadedSnapshot } = useResumeEditorShell();
@@ -43,39 +46,39 @@ export function EditorToolbar() {
           applyLoadedSnapshot(obj);
           const persist = tryPersistResumeSnapshotToLocalStorage(obj);
           if (persist.ok) {
-            await appAlert("已从 JSON 文件加载", { title: "加载成功" });
+            await appAlert(t("messages.loadedFromFile"), { title: t("messages.loadSuccess") });
             return;
           }
           if (persist.reason === "quota") {
-            await appAlert(
-              "简历已显示在编辑器中，但体积超过浏览器本地存储上限，未写入自动草稿。请用「保存」下载 JSON 备份，或压缩头像后重试。",
-              { title: "已加载（未写入本地草稿）" },
-            );
+            await appAlert(t("messages.loadedNoDraftQuota"), {
+              title: t("messages.loadedNoDraftTitle"),
+            });
             return;
           }
-          await appAlert(
-            `简历已显示，但无法写入浏览器本地存储：${persist.message}`,
-            { title: "已加载（未写入本地草稿）" },
-          );
+          await appAlert(t("messages.loadedNoDraftOther", { message: persist.message }), {
+            title: t("messages.loadedNoDraftTitle"),
+          });
         } catch (err) {
           await appAlert(
-            `无法解析 JSON：${err instanceof Error ? err.message : String(err)}`,
+            t("messages.parseJsonError", {
+              message: err instanceof Error ? err.message : String(err),
+            }),
           );
         }
       })();
     };
     reader.onerror = function () {
-      void appAlert("读取文件失败");
+      void appAlert(t("messages.readFileError"));
     };
     reader.readAsText(file, "UTF-8");
   }
 
   async function handleReset() {
     if (
-      !(await appConfirm("确定要加载默认模板吗？当前未保存的内容将丢失。", {
-        title: "重置模板",
+      !(await appConfirm(t("messages.resetConfirm"), {
+        title: t("messages.resetTitle"),
         destructive: true,
-        confirmLabel: "加载默认模板",
+        confirmLabel: t("messages.resetConfirmButton"),
       }))
     ) {
       return;
@@ -84,10 +87,12 @@ export function EditorToolbar() {
       const obj = await fetchDefaultResumeSnapshot();
       applyLoadedSnapshot(obj);
       localStorage.removeItem(RESUME_STORAGE_KEY);
-      await appAlert("已加载默认模板", { title: "重置成功" });
+      await appAlert(t("messages.resetSuccess"), { title: t("messages.resetSuccessTitle") });
     } catch (err) {
       await appAlert(
-        `无法加载默认模板：${err instanceof Error ? err.message : String(err)}`,
+        t("messages.resetLoadError", {
+          message: err instanceof Error ? err.message : String(err),
+        }),
       );
     }
   }
@@ -114,9 +119,10 @@ export function EditorToolbar() {
     <>
       <ResumePreviewDialog open={previewOpen} onOpenChange={setPreviewOpen} />
       <div className="flex flex-wrap items-center gap-2">
+        <LocaleSwitcher />
         <Button type="button" size="sm" onClick={() => void handleExportPdf()}>
           <FileDown data-icon="inline-start" aria-hidden />
-          导出 PDF
+          {t("toolbar.exportPdf")}
         </Button>
         {SHOW_BROWSER_PRINT ? (
           <Button
@@ -126,7 +132,7 @@ export function EditorToolbar() {
             onClick={() => void handlePrint()}
           >
             <Printer data-icon="inline-start" aria-hidden />
-            打印 / 另存为 PDF
+            {t("toolbar.print")}
           </Button>
         ) : null}
         <Button
@@ -136,15 +142,15 @@ export function EditorToolbar() {
           onClick={handlePreviewOpen}
         >
           <Eye data-icon="inline-start" aria-hidden />
-          预览
+          {t("toolbar.preview")}
         </Button>
         <Button type="button" size="sm" onClick={handleSave}>
           <Save data-icon="inline-start" aria-hidden />
-          保存到本地
+          {t("toolbar.save")}
         </Button>
         <Button type="button" variant="secondary" size="sm" onClick={handleLoadClick}>
           <Upload data-icon="inline-start" aria-hidden />
-          加载
+          {t("toolbar.load")}
         </Button>
         <Button
           type="button"
@@ -153,7 +159,7 @@ export function EditorToolbar() {
           onClick={() => void handleReset()}
         >
           <RotateCcw data-icon="inline-start" aria-hidden />
-          重置模板
+          {t("toolbar.reset")}
         </Button>
       </div>
       <input

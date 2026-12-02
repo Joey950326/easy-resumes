@@ -16,8 +16,13 @@ _Avoid_: Chrome (browser), shell (too vague)
 Persisted state as JSON: résumé markup plus optional photo Data URL. Stored only on the client (localStorage and user-chosen files); never sent to the server for storage.
 _Avoid_: Resume data model (reserved for a possible future structured schema)
 
+**UI locale**:
+The language of **Editor chrome** and marketing shell (toolbar, dialogs, home page). Persisted on the client; does not by itself change user-written text inside the **Resume document**.
+_Avoid_: App language, site language (too broad)
+
 **Default resume**:
-The bundled `default-resume.json` static asset used by 重置模板. Fetched from the site origin, not from user upload.
+The bundled static **Resume snapshot** used when the editor loads with no draft or when the user confirms reset. One asset per **UI locale**: English at `default-resume.json`, Chinese at `default-resume.zh-CN.json`. Fetched from the site origin, not from user upload.
+_Avoid_: Template file, seed HTML (build-time sources only)
 
 **Contact link row**:
 A sidebar row with icon, label, and URL; supports inline URL edit and optional delete.

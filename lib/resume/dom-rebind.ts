@@ -11,6 +11,8 @@ import {
   resumeDragHandleClass,
   resumeEditUrlButtonClass,
 } from "@/lib/resume/resume-editor-button";
+import { tApp } from "@/lib/i18n/client";
+import { refreshEditorChromeInDom } from "@/lib/i18n/refresh-editor-chrome";
 import { appAlert } from "@/lib/ui/app-messages";
 
 const GITHUB_MARK_ICON =
@@ -22,9 +24,17 @@ const DELETE_MINUS_ICON =
 const DELETE_JOB_X_ICON =
   '<svg class="delete-job-x-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.25"/><path d="M5.5 5.5l5 5M10.5 5.5l-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
 
-const EXPERIENCE_DRAG_TITLE = "拖动调整工作经历顺序";
-const SKILL_GROUP_DRAG_TITLE = "拖动调整专业模块顺序";
-const EDUCATION_ITEM_DRAG_TITLE = "拖动调整教育经历顺序";
+const experienceDragTitle = () => tApp("dom.dragExperience");
+const skillGroupDragTitle = () => tApp("dom.dragSkillGroup");
+const educationDragTitle = () => tApp("dom.dragEducation");
+
+function setChromeLabel(el: HTMLElement, key: string): void {
+  const label = tApp(key);
+  el.title = label;
+  el.setAttribute("aria-label", label);
+}
+
+const domPh = (key: string) => tApp(key);
 
 let experienceSortable: Sortable | null = null;
 let skillGroupsSortable: Sortable | null = null;
@@ -42,8 +52,9 @@ type ContactPreset = {
   href: string;
 };
 
-const CONTACT_TAG_PRESETS: Record<string, ContactPreset> = {
-  website: { icon: "🌐", label: "个人网站", href: "https://yourwebsite.com" },
+function contactTagPresets(): Record<string, ContactPreset> {
+  return {
+  website: { icon: "🌐", label: tApp("dom.contactWebsite"), href: "https://yourwebsite.com" },
   github: {
     iconHtml: GITHUB_MARK_ICON,
     label: "GitHub",
@@ -62,7 +73,8 @@ const CONTACT_TAG_PRESETS: Record<string, ContactPreset> = {
     label: "Upwork",
     href: "https://www.upwork.com/freelancers/~yourid",
   },
-};
+  };
+}
 
 let contactTagOutsideCloseBound = false;
 let contactDocumentListenersBound = false;
@@ -138,7 +150,7 @@ export function handlePhoto(input: HTMLInputElement): void {
   if (!file) return;
   const sizeError = profilePhotoFileSizeError(file);
   if (sizeError) {
-    void appAlert(sizeError, { title: "头像过大" });
+    void appAlert(sizeError, { title: tApp("messages.photoTooLargeTitle") });
     input.value = "";
     return;
   }
@@ -232,8 +244,7 @@ function ensurePhotoDeleteHint(): void {
     del = document.createElement("button");
     del.type = "button";
     del.className = resumeDestroyButtonClass("delete-photo-hint");
-    del.title = "删除头像";
-    del.setAttribute("aria-label", "删除头像");
+    setChromeLabel(del, "dom.deletePhoto");
     wrap.appendChild(del);
   }
   setDeleteJobIcon(del);
@@ -262,15 +273,14 @@ function bindPhotoUpload(): void {
 
 function bindDeleteJobHint(del: HTMLElement, item: Element): void {
   setDeleteJobIcon(del);
-  del.title = "删除此工作经历";
-  del.setAttribute("aria-label", "删除此工作经历");
+  setChromeLabel(del, "dom.deleteJob");
   del.onclick = function (ev) {
     ev.stopPropagation();
     ev.preventDefault();
     const list = document.getElementById("experience-list");
     if (!list) return;
     if (list.querySelectorAll(".job-item").length <= 1) {
-      void appAlert("至少保留一条工作经历");
+      void appAlert(tApp("dom.keepOneJob"));
       return;
     }
     item.remove();
@@ -279,8 +289,7 @@ function bindDeleteJobHint(del: HTMLElement, item: Element): void {
 
 function bindDeleteJobDateHint(del: HTMLButtonElement, row: Element): void {
   setDeleteRowIcon(del);
-  del.title = "删除时间行";
-  del.setAttribute("aria-label", "删除时间行");
+  setChromeLabel(del, "dom.deleteJobDate");
   del.onclick = function (ev) {
     ev.stopPropagation();
     ev.preventDefault();
@@ -319,8 +328,7 @@ function ensureJobDateControls(): void {
 
 function bindDeleteJobHeaderHint(del: HTMLButtonElement, header: Element): void {
   setDeleteRowIcon(del);
-  del.title = "删除职位与公司行";
-  del.setAttribute("aria-label", "删除职位与公司行");
+  setChromeLabel(del, "dom.deleteJobHeader");
   del.onclick = function (ev) {
     ev.stopPropagation();
     ev.preventDefault();
@@ -364,7 +372,7 @@ function bindReorderDragHandle(handle: HTMLButtonElement, title: string): void {
 }
 
 function bindExperienceDragHandle(handle: HTMLButtonElement): void {
-  bindReorderDragHandle(handle, EXPERIENCE_DRAG_TITLE);
+  bindReorderDragHandle(handle, experienceDragTitle());
 }
 
 function ensureExperienceDragHandles(): void {
@@ -400,7 +408,7 @@ function addJobDescRow(ul: HTMLUListElement, text?: string): void {
   const span = document.createElement("span");
   span.className = "job-desc-text";
   span.contentEditable = "true";
-  span.textContent = text || "工作内容描述";
+  span.textContent = text || domPh("dom.jobDescPlaceholder");
   li.appendChild(span);
   ul.appendChild(li);
 }
@@ -443,13 +451,12 @@ function bindJobDescRowWrapSync(row: Element): void {
 
 function bindDeleteJobDescHint(del: HTMLElement, row: Element, ul: HTMLUListElement): void {
   setDeleteRowIcon(del);
-  del.title = "删除此行描述";
-  del.setAttribute("aria-label", "删除此行描述");
+  setChromeLabel(del, "dom.deleteDesc");
   del.onclick = function (ev) {
     ev.stopPropagation();
     ev.preventDefault();
     if (ul.querySelectorAll(".job-desc-row").length <= 1) {
-      void appAlert("至少保留一条项目描述");
+      void appAlert(tApp("dom.keepOneDesc"));
       return;
     }
     row.remove();
@@ -478,7 +485,7 @@ function ensureProjectIntro(jobItem: Element): void {
     intro = document.createElement("div");
     intro.className = "project-intro";
     intro.setAttribute("contenteditable", "true");
-    intro.textContent = "项目简介";
+    intro.textContent = domPh("dom.projectIntroPlaceholder");
     projectName.insertAdjacentElement("afterend", intro);
   } else if (!intro.getAttribute("contenteditable")) {
     intro.setAttribute("contenteditable", "true");
@@ -504,7 +511,7 @@ function ensureJobDescControls(): void {
     ul.classList.add("job-desc-list");
     normalizeJobDescList(ul);
     if (!ul.querySelector(".job-desc-row")) {
-      addJobDescRow(ul, "工作内容描述");
+      addJobDescRow(ul, domPh("dom.jobDescPlaceholder"));
     }
 
     ul.querySelectorAll(".job-desc-row").forEach((row) => {
@@ -524,14 +531,14 @@ function ensureJobDescControls(): void {
       addBtn = document.createElement("button");
       addBtn.type = "button";
       addBtn.className = resumeAddButtonClass("desc");
-      addBtn.textContent = "+ 增加";
+      addBtn.textContent = domPh("dom.addMore");
       jobItem.appendChild(addBtn);
     }
     addBtn.className = resumeAddButtonClass("desc");
-    addBtn.textContent = "+ 增加";
+    addBtn.textContent = domPh("dom.addMore");
     addBtn.onclick = function (ev) {
       ev.preventDefault();
-      addJobDescRow(ul!, "工作内容描述");
+      addJobDescRow(ul!, domPh("dom.jobDescPlaceholder"));
       ensureJobDescControls();
     };
   });
@@ -544,24 +551,24 @@ export function addExperience(): void {
   const div = document.createElement("div");
   div.className = "job-item";
   div.innerHTML = `
-    <button type="button" class="job-drag-handle row-action-hint" title="${EXPERIENCE_DRAG_TITLE}" aria-label="${EXPERIENCE_DRAG_TITLE}">${JOB_DRAG_SORT_ICON}</button>
-    <button type="button" class="delete-job-hint delete-row-hint row-action-hint" title="删除此工作经历" aria-label="删除此工作经历"></button>
+    <button type="button" class="job-drag-handle row-action-hint" title="${experienceDragTitle()}" aria-label="${experienceDragTitle()}">${JOB_DRAG_SORT_ICON}</button>
+    <button type="button" class="delete-job-hint delete-row-hint row-action-hint" title="${domPh("dom.deleteJob")}" aria-label="${domPh("dom.deleteJob")}"></button>
     <div class="job-date-row">
-      <div class="job-date" contenteditable="true">开始时间 - 结束时间</div>
-      <button type="button" class="delete-job-date-hint delete-row-hint row-action-hint" title="删除时间行" aria-label="删除时间行"></button>
+      <div class="job-date" contenteditable="true">${domPh("dom.dateRangePlaceholder")}</div>
+      <button type="button" class="delete-job-date-hint delete-row-hint row-action-hint" title="${domPh("dom.deleteJobDate")}" aria-label="${domPh("dom.deleteJobDate")}"></button>
     </div>
     <div class="job-header">
-      <span class="job-title" contenteditable="true">职位名称</span>
-      <span class="job-company" contenteditable="true">公司名称 - 城市</span>
-      <button type="button" class="delete-job-header-hint delete-row-hint row-action-hint" title="删除职位与公司行" aria-label="删除职位与公司行"></button>
+      <span class="job-title" contenteditable="true">${domPh("dom.jobTitlePlaceholder")}</span>
+      <span class="job-company" contenteditable="true">${domPh("dom.companyPlaceholder")}</span>
+      <button type="button" class="delete-job-header-hint delete-row-hint row-action-hint" title="${domPh("dom.deleteJobHeader")}" aria-label="${domPh("dom.deleteJobHeader")}"></button>
     </div>
-    <div class="project-name" contenteditable="true">项目名称</div>
-    <div class="project-intro" contenteditable="true">项目简介</div>
+    <div class="project-name" contenteditable="true">${domPh("dom.projectNamePlaceholder")}</div>
+    <div class="project-intro" contenteditable="true">${domPh("dom.projectIntroPlaceholder")}</div>
     <ul class="job-desc-list">
-      <li class="job-desc-row"><span class="job-desc-text" contenteditable="true">工作内容描述 1</span></li>
-      <li class="job-desc-row"><span class="job-desc-text" contenteditable="true">工作内容描述 2</span></li>
+      <li class="job-desc-row"><span class="job-desc-text" contenteditable="true">${domPh("dom.jobDescPlaceholder")} 1</span></li>
+      <li class="job-desc-row"><span class="job-desc-text" contenteditable="true">${domPh("dom.jobDescPlaceholder")} 2</span></li>
     </ul>
-    <button type="button" class="add-job-desc-btn add-btn">+ 增加</button>
+    <button type="button" class="add-job-desc-btn add-btn">${domPh("dom.addMore")}</button>
   `;
   list.appendChild(div);
   ensureExperienceDragHandles();
@@ -572,14 +579,13 @@ export function addExperience(): void {
 
 function bindDeleteSkillGroupHint(del: HTMLElement, group: Element): void {
   setDeleteJobIcon(del);
-  del.title = "删除此专业";
-  del.setAttribute("aria-label", "删除此专业");
+  setChromeLabel(del, "dom.deleteSkillGroup");
   del.onclick = function (ev) {
     ev.stopPropagation();
     ev.preventDefault();
     const groups = document.getElementById("skill-groups");
     if (!groups || groups.querySelectorAll(".skill-group").length <= 1) {
-      void appAlert("至少保留一个专业模块");
+      void appAlert(tApp("dom.keepOneSkill"));
       return;
     }
     group.remove();
@@ -630,11 +636,11 @@ function ensureDescBlockControls(
     addBtn = document.createElement("button");
     addBtn.type = "button";
     addBtn.className = resumeAddButtonClass("desc");
-    addBtn.textContent = "+ 增加";
+    addBtn.textContent = domPh("dom.addMore");
     block.appendChild(addBtn);
   }
   addBtn.className = resumeAddButtonClass("desc");
-  addBtn.textContent = "+ 增加";
+  addBtn.textContent = domPh("dom.addMore");
   addBtn.onclick = function (ev) {
     ev.preventDefault();
     addJobDescRow(ul!, options.defaultLineText);
@@ -668,7 +674,7 @@ function migrateLegacySkills(): void {
     });
   }
   if (!ul.querySelector(".job-desc-row")) {
-    addJobDescRow(ul, "技能描述");
+    addJobDescRow(ul, domPh("dom.skillDescPlaceholder"));
   }
 
   group.appendChild(major);
@@ -676,7 +682,7 @@ function migrateLegacySkills(): void {
   const addBtn = document.createElement("button");
   addBtn.type = "button";
   addBtn.className = resumeAddButtonClass("desc");
-  addBtn.textContent = "+ 增加";
+  addBtn.textContent = domPh("dom.addMore");
   group.appendChild(addBtn);
   groups.appendChild(group);
 
@@ -705,7 +711,7 @@ function ensureSkillGroupHeader(group: Element): void {
 }
 
 function bindSkillGroupDragHandle(handle: HTMLButtonElement): void {
-  bindReorderDragHandle(handle, SKILL_GROUP_DRAG_TITLE);
+  bindReorderDragHandle(handle, skillGroupDragTitle());
 }
 
 function ensureSkillGroupDragHandles(): void {
@@ -774,7 +780,7 @@ function ensureSkillGroupControls(): void {
       major = document.createElement("div");
       major.className = "skill-major";
       major.setAttribute("contenteditable", "true");
-      major.textContent = "专业名称";
+      major.textContent = domPh("dom.skillMajorPlaceholder");
       const ul = group.querySelector("ul");
       if (ul) group.insertBefore(major, ul);
       else group.insertBefore(major, group.firstChild);
@@ -839,14 +845,13 @@ function migrateLegacyEducation(): void {
 
 function bindDeleteEducationHint(del: HTMLElement, item: Element): void {
   setDeleteJobIcon(del);
-  del.title = "删除此教育经历";
-  del.setAttribute("aria-label", "删除此教育经历");
+  setChromeLabel(del, "dom.deleteEducation");
   del.onclick = function (ev) {
     ev.stopPropagation();
     ev.preventDefault();
     const list = document.getElementById("education-list");
     if (!list || list.querySelectorAll(".education-item").length <= 1) {
-      void appAlert("至少保留一条教育经历");
+      void appAlert(tApp("dom.keepOneEducation"));
       return;
     }
     item.remove();
@@ -861,7 +866,7 @@ function ensureEducationItemHeader(item: Element): void {
     title = document.createElement("p");
     title.className = "edu-title";
     title.setAttribute("contenteditable", "true");
-    title.textContent = "学历";
+    title.textContent = domPh("dom.educationTitlePlaceholder");
     const school = item.querySelector(".edu-school");
     if (school) item.insertBefore(title, school);
     else item.prepend(title);
@@ -881,7 +886,7 @@ function ensureEducationItemHeader(item: Element): void {
 }
 
 function bindEducationDragHandle(handle: HTMLButtonElement): void {
-  bindReorderDragHandle(handle, EDUCATION_ITEM_DRAG_TITLE);
+  bindReorderDragHandle(handle, educationDragTitle());
 }
 
 function ensureEducationDragHandles(): void {
@@ -958,8 +963,8 @@ export function addEducation(): void {
   const item = document.createElement("div");
   item.className = "education-item";
   item.innerHTML = `
-    <button type="button" class="job-drag-handle row-action-hint" title="${EDUCATION_ITEM_DRAG_TITLE}" aria-label="${EDUCATION_ITEM_DRAG_TITLE}">${JOB_DRAG_SORT_ICON}</button>
-    <button type="button" class="delete-education-hint delete-row-hint row-action-hint" title="删除此教育经历" aria-label="删除此教育经历"></button>
+    <button type="button" class="job-drag-handle row-action-hint" title="${educationDragTitle()}" aria-label="${educationDragTitle()}">${JOB_DRAG_SORT_ICON}</button>
+    <button type="button" class="delete-education-hint delete-row-hint row-action-hint" title="${domPh("dom.deleteEducation")}" aria-label="${domPh("dom.deleteEducation")}"></button>
     <div class="education-item-header">
       <p class="edu-title" contenteditable="true">学历</p>
     </div>
@@ -982,11 +987,11 @@ function ensureEducationSection(): void {
     addBtn = document.createElement("button");
     addBtn.type = "button";
     addBtn.className = resumeAddButtonClass("sidebar", "add-education-btn");
-    addBtn.textContent = "+ 增加教育经历";
+    addBtn.textContent = domPh("dom.addEducation");
     list.insertAdjacentElement("afterend", addBtn);
   } else {
     addBtn.className = resumeAddButtonClass("sidebar", "add-education-btn");
-    if (!addBtn.textContent?.trim()) addBtn.textContent = "+ 增加教育经历";
+    if (!addBtn.textContent?.trim()) addBtn.textContent = domPh("dom.addEducation");
   }
 }
 
@@ -1008,8 +1013,8 @@ export function addSkillGroup(): void {
   const div = document.createElement("div");
   div.className = "skill-group";
   div.innerHTML = `
-    <button type="button" class="job-drag-handle row-action-hint" title="${SKILL_GROUP_DRAG_TITLE}" aria-label="${SKILL_GROUP_DRAG_TITLE}">${JOB_DRAG_SORT_ICON}</button>
-    <button type="button" class="delete-skill-group-hint delete-row-hint row-action-hint" title="删除此专业" aria-label="删除此专业"></button>
+    <button type="button" class="job-drag-handle row-action-hint" title="${skillGroupDragTitle()}" aria-label="${skillGroupDragTitle()}">${JOB_DRAG_SORT_ICON}</button>
+    <button type="button" class="delete-skill-group-hint delete-row-hint row-action-hint" title="${domPh("dom.deleteSkillGroup")}" aria-label="${domPh("dom.deleteSkillGroup")}"></button>
     <div class="skill-group-header">
       <div class="skill-major" contenteditable="true">专业名称</div>
     </div>
@@ -1026,7 +1031,7 @@ function bindExperienceAddButton(): void {
   document.querySelectorAll(".main-content > .add-btn").forEach((btn) => {
     const el = btn as HTMLButtonElement;
     if (el.classList.contains("add-job-desc-btn")) return;
-    if (el.textContent?.trim() !== "+ 添加工作经历") return;
+    if (!el.classList.contains("add-experience-section-btn")) return;
     if (el.dataset.expBound === "1") return;
     el.dataset.expBound = "1";
     el.onclick = function (ev) {
@@ -1052,8 +1057,7 @@ function bindSkillAddButton(): void {
   next?.forEach((btn) => {
     const el = btn as HTMLButtonElement;
     if (el.closest(".job-item") || el.closest(".skill-group")) return;
-    const text = el.textContent?.trim();
-    if (text !== "+ 添加专业") return;
+    if (!el.classList.contains("add-skill-section-btn")) return;
     if (el.dataset.skillBound === "1") return;
     el.dataset.skillBound = "1";
     el.onclick = function (ev) {
@@ -1068,7 +1072,7 @@ function bindEmploymentStatusTag(): void {
   if (!tag || tag.dataset.statusBound === "1") return;
   tag.dataset.statusBound = "1";
   tag.addEventListener("blur", function () {
-    if (!tag.textContent?.trim()) tag.textContent = "在职";
+    if (!tag.textContent?.trim()) tag.textContent = domPh("dom.employmentDefault");
   });
 }
 
@@ -1093,7 +1097,7 @@ function buildEmploymentStatusRow(text: string): HTMLParagraphElement {
   body.id = "employmentStatusTag";
   body.contentEditable = "true";
   body.spellcheck = false;
-  body.textContent = text || "在职";
+  body.textContent = text || domPh("dom.employmentDefault");
   statusRow.append(icon, body);
   return statusRow;
 }
@@ -1160,7 +1164,7 @@ function startInlineUrlEdit(link: HTMLAnchorElement): void {
   link.dataset.savedLabel = link.textContent ?? "";
   link.textContent = link.getAttribute("href") || "";
   link.classList.add("contact-link-editing-url");
-  link.title = "编辑链接地址，Enter 确认，Esc 取消";
+  link.title = domPh("dom.editLinkTitle");
   link.focus();
   requestAnimationFrame(function () {
     const range = document.createRange();
@@ -1191,7 +1195,7 @@ function bindContactLinkInlineEdit(link: HTMLAnchorElement): void {
 }
 
 function bindEditUrlHint(hint: HTMLElement, link: HTMLAnchorElement): void {
-  hint.title = "在原字段编辑网址";
+  hint.title = domPh("dom.editFieldHint");
   hint.onclick = function (ev) {
     ev.stopPropagation();
     ev.preventDefault();
@@ -1201,8 +1205,7 @@ function bindEditUrlHint(hint: HTMLElement, link: HTMLAnchorElement): void {
 
 function bindDeleteRowHint(del: HTMLElement, row: Element): void {
   setDeleteRowIcon(del);
-  del.title = "删除该行";
-  del.setAttribute("aria-label", "删除该行");
+  setChromeLabel(del, "dom.deleteRow");
   del.onclick = function (ev) {
     ev.stopPropagation();
     ev.preventDefault();
@@ -1323,13 +1326,13 @@ function toggleContactTagMenu(): void {
 function appendContactTag(presetKey: string): void {
   let preset: ContactPreset;
   if (presetKey === "custom") {
-    const label = window.prompt("显示名称：", "自定义链接");
+    const label = window.prompt(domPh("dom.promptLinkLabel"), domPh("dom.promptLinkDefault"));
     if (label === null || !label.trim()) return;
-    const href = window.prompt("链接地址：", "https://");
+    const href = window.prompt(domPh("dom.promptHrefLabel"), "https://");
     if (href === null || !href.trim()) return;
     preset = { icon: "🔗", label: label.trim(), href: href.trim() };
   } else {
-    preset = CONTACT_TAG_PRESETS[presetKey];
+    preset = contactTagPresets()[presetKey];
     if (!preset) return;
   }
   const list = document.getElementById("contact-link-rows");
@@ -1398,5 +1401,6 @@ export function rebindResumeAfterLoad(): void {
     bindExperienceAddButton();
     bindSkillAddButton();
     bindEducationAddButton();
+    refreshEditorChromeInDom();
   }, 100);
 }
