@@ -1,2 +1,3 @@
-export const JOB_DRAG_GRIP_ICON =
-  '<svg class="job-drag-grip-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="5" cy="4" r="1.25" fill="currentColor"/><circle cx="5" cy="8" r="1.25" fill="currentColor"/><circle cx="5" cy="12" r="1.25" fill="currentColor"/><circle cx="11" cy="4" r="1.25" fill="currentColor"/><circle cx="11" cy="8" r="1.25" fill="currentColor"/><circle cx="11" cy="12" r="1.25" fill="currentColor"/></svg>';
+/** Lucide ArrowUpDown–style mark for experience reorder handle (stroke, currentColor). */
+export const JOB_DRAG_SORT_ICON =
+  '<svg class="job-drag-sort-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/></svg>';

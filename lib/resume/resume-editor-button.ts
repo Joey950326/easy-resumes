@@ -1,5 +1,5 @@
 import { buttonVariants } from "@/components/ui/button";
-import { JOB_DRAG_GRIP_ICON } from "@/lib/resume/job-drag-grip-icon";
+import { JOB_DRAG_SORT_ICON } from "@/lib/resume/job-drag-grip-icon";
 import { cn } from "@/lib/utils";
 
 export type ResumeAddButtonSurface = "main" | "desc" | "sidebar";
@@ -120,8 +120,6 @@ export function normalizeResumeEditorChrome(): void {
   document.querySelectorAll(".job-drag-handle").forEach((el) => {
     const btn = ensureNativeButton(el);
     btn.className = resumeDragHandleClass();
-    if (!btn.querySelector("svg")) {
-      btn.innerHTML = JOB_DRAG_GRIP_ICON;
-    }
+    btn.innerHTML = JOB_DRAG_SORT_ICON;
   });
 }

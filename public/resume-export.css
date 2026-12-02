@@ -159,18 +159,32 @@
   position: relative;
   margin-bottom: 18px;
   padding-right: 24px;
-  padding-left: 28px;
+  /* Editor chrome row (sort + delete) above experience body */
+  padding-top: 42px;
 }
 
-#resume-container .job-drag-handle {
+#resume-container .job-item > .job-drag-handle,
+#resume-container .job-item > .delete-job-hint {
   position: absolute;
-  left: 0;
-  top: -14px;
+  top: 0;
   z-index: 1;
+  box-sizing: border-box;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin: 0;
+  margin-inline-start: 0;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#resume-container .job-item > .job-drag-handle {
+  right: 2.25rem;
   cursor: grab;
 }
 
-#resume-container .job-drag-handle:active {
+#resume-container .job-item > .job-drag-handle:active {
   cursor: grabbing;
 }
 
@@ -178,12 +192,20 @@
   opacity: 0.45;
 }
 
-#resume-container .delete-job-hint {
-  position: absolute;
-  top: -14px;
+#resume-container .job-item > .delete-job-hint {
   right: 0;
   color: #e74c3c;
-  z-index: 1;
+}
+
+#resume-container .job-item > .job-drag-handle .job-drag-sort-icon,
+#resume-container .job-item > .delete-job-hint .delete-job-x-icon {
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+
+#resume-container .job-item > .job-date-row:first-of-type {
+  margin-top: 0;
 }
 
 #resume-container .skill-group-header {
@@ -258,7 +280,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  margin-bottom: 4px;
+  margin-bottom: 2px;
 }
 
 #resume-container .job-item .delete-job-header-hint {
@@ -288,7 +310,7 @@
   align-items: center;
   gap: 6px;
   margin-top: 8px;
-  margin-bottom: 6px;
+  margin-bottom: 2px;
   padding-right: 0;
 }
 
@@ -315,7 +337,7 @@
 
 #resume-container .project-name {
   font-weight: 600;
-  margin: 6px 0 4px 0;
+  margin: 2px 0 3px 0;
   outline: none;
 }
 
@@ -651,6 +673,14 @@
   display: none !important;
 }
 
+.resume-preview-content #resume-container .job-item {
+  padding-top: 0;
+}
+
+.resume-preview-content #resume-container .job-item > .job-date-row:first-of-type {
+  margin-top: 8px;
+}
+
 .resume-preview-content #resume-container {
   margin: 0;
   max-width: none;
@@ -729,6 +759,14 @@
     background: transparent !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
+  }
+
+  #resume-container .job-item {
+    padding-top: 0 !important;
+  }
+
+  #resume-container .job-item > .job-date-row:first-of-type {
+    margin-top: 8px !important;
   }
 
   #resume-container .add-btn,

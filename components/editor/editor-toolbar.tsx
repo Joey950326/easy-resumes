@@ -15,6 +15,9 @@ import {
 } from "@/lib/resume/snapshot";
 import { appAlert, appConfirm } from "@/lib/ui/app-messages";
 
+/** Set true to show browser print / save-as-PDF in the toolbar. */
+const SHOW_BROWSER_PRINT = false;
+
 export function EditorToolbar() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
@@ -115,15 +118,17 @@ export function EditorToolbar() {
           <FileDown data-icon="inline-start" aria-hidden />
           导出 PDF
         </Button>
-        <Button
-          type="button"
-          variant="secondary"
-          size="sm"
-          onClick={() => void handlePrint()}
-        >
-          <Printer data-icon="inline-start" aria-hidden />
-          打印 / 另存为 PDF
-        </Button>
+        {SHOW_BROWSER_PRINT ? (
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            onClick={() => void handlePrint()}
+          >
+            <Printer data-icon="inline-start" aria-hidden />
+            打印 / 另存为 PDF
+          </Button>
+        ) : null}
         <Button
           type="button"
           variant="outline"

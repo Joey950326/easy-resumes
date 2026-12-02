@@ -3,7 +3,7 @@
 import Sortable from "sortablejs";
 
 import { profilePhotoFileSizeError } from "@/lib/resume/constants";
-import { JOB_DRAG_GRIP_ICON } from "@/lib/resume/job-drag-grip-icon";
+import { JOB_DRAG_SORT_ICON } from "@/lib/resume/job-drag-grip-icon";
 import {
   normalizeResumeEditorChrome,
   resumeAddButtonClass,
@@ -356,9 +356,7 @@ function bindExperienceDragHandle(handle: HTMLButtonElement): void {
   handle.className = resumeDragHandleClass();
   handle.title = EXPERIENCE_DRAG_TITLE;
   handle.setAttribute("aria-label", EXPERIENCE_DRAG_TITLE);
-  if (!handle.querySelector("svg")) {
-    handle.innerHTML = JOB_DRAG_GRIP_ICON;
-  }
+  handle.innerHTML = JOB_DRAG_SORT_ICON;
 }
 
 function ensureExperienceDragHandles(): void {
@@ -538,7 +536,7 @@ export function addExperience(): void {
   const div = document.createElement("div");
   div.className = "job-item";
   div.innerHTML = `
-    <button type="button" class="job-drag-handle row-action-hint" title="${EXPERIENCE_DRAG_TITLE}" aria-label="${EXPERIENCE_DRAG_TITLE}">${JOB_DRAG_GRIP_ICON}</button>
+    <button type="button" class="job-drag-handle row-action-hint" title="${EXPERIENCE_DRAG_TITLE}" aria-label="${EXPERIENCE_DRAG_TITLE}">${JOB_DRAG_SORT_ICON}</button>
     <button type="button" class="delete-job-hint delete-row-hint row-action-hint" title="删除此工作经历" aria-label="删除此工作经历"></button>
     <div class="job-date-row">
       <div class="job-date" contenteditable="true">开始时间 - 结束时间</div>

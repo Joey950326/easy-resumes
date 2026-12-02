@@ -1,59 +1,84 @@
 # Easy Resumes
 
-Browser-based résumé editor built with **Next.js** (App Router), TypeScript, Tailwind, and shadcn/ui.
+**English** | [简体中文](README.zh-CN.md)
 
-## Development
+Edit a two-column résumé in the browser, preview it, and export a PDF. Your data stays on this machine.
+
+## Contents
+
+- [Features](#features)
+- [Getting started](#getting-started)
+- [Using the editor](#using-the-editor)
+- [Where your data lives](#where-your-data-lives)
+- [Build](#build)
+- [Project layout](#project-layout)
+
+## Features
+
+- Two-column résumé: main column plus a dark sidebar
+- Inline editing for the intro, experience, skills, education, and contact rows
+- Profile photo upload (kept in the snapshot, not sent to a server)
+- Preview that matches the document you export
+- **Export PDF** from the toolbar, and **Print / Save as PDF** from the browser
+- Sidebar links (email, website, GitHub, and others) stay clickable in the exported PDF
+- Save a JSON snapshot to disk and to `localStorage`; load a file back; reset to the bundled template
+
+## Getting started
+
+Requires Node.js 20+.
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). The editor lives at **`/editor`**; the home page at **`/`** links into it.
+Open [http://localhost:3000](http://localhost:3000). The editor is at [/editor](http://localhost:3000/editor).
 
-## Build and deploy
+## Using the editor
 
-Static export is enabled (`output: 'export'` in `next.config.ts`):
+| Action | What it does |
+| --- | --- |
+| Edit text in place | Click a field in the résumé and type |
+| Preview | Opens the same document without editor controls |
+| Export PDF | Downloads a PDF rendered from the preview |
+| Print / Save as PDF | Uses the browser print dialog |
+| Save | Writes `localStorage` and downloads `resume.json` |
+| Load | Reads a JSON file you pick. Nothing is uploaded |
+| Reset template | Replaces the document with `default-resume.json` |
+
+Add or remove experience items, skill lines, education entries, and sidebar links from the controls on the document. Those controls are omitted from preview, print, and PDF.
+
+## Where your data lives
+
+Résumé content never goes to a server for storage.
+
+- **Save** stores the snapshot under the `localStorage` key `resumeData` and downloads a JSON file
+- **Load** uses a file picker only
+- **Reset** fetches the static asset `/default-resume.json`
+
+Do not commit a personal `resume.json`.
+
+## Build
+
+The app is a static export (`output: 'export'` in `next.config.ts`).
 
 ```bash
 npm run build
 ```
 
-Production assets land in **`out/`**. Host that folder on any static file host (no Node server required for the editor). `npm start` only applies if you disable static export; for ADR-0001 deploy **`out/`**, not `next start`.
+Host the `out/` folder on any static file host. You do not need a Node server for the editor.
 
-## Routes
-
-| Path | Purpose |
-|------|---------|
-| `/` | Landing page |
-| `/editor` | Full résumé editor (toolbar, preview, print, PDF) |
-
-There is no legacy `index.html` entry point; use the Next app only.
-
-## Persistence (ADR-0002)
-
-All user résumé data stays **on the client**:
-
-- **Save:** writes `localStorage` key `resumeData` and downloads a JSON file (default name `resume.json`)
-- **Load:** file picker only — the server does not read uploads
-- **Reset:** fetches the bundled **`/default-resume.json`** static asset
-
-The repository does **not** sync or store per-user `resume.json` on disk. Do not commit personal snapshots.
-
-See [docs/adr/0002-client-only-resume-persistence.md](docs/adr/0002-client-only-resume-persistence.md).
-
-## Default template asset
-
-`public/default-resume.json` is the reset template (`{ version, savedAt, html, photo }`). Regenerate it after editing the seed HTML:
+Regenerate the bundled template after editing `lib/resume/default-resume-seed.html`:
 
 ```bash
 npm run build:default-resume
 ```
 
-Seed markup lives in `lib/resume/default-resume-seed.html` (migrated from the former legacy page).
+## Project layout
 
-## Architecture notes
-
-- [ADR-0001](docs/adr/0001-nextjs-fullstack-replaces-python.md) — Next replaces the old Python static dev server
-- [ADR-0002](docs/adr/0002-client-only-resume-persistence.md) — client-only persistence
-- [GLOSSARY.md](GLOSSARY.md) — domain terms
+| Path | Purpose |
+| --- | --- |
+| `/` | Landing page |
+| `/editor` | Editor, preview, print, and PDF export |
+| `lib/resume/` | Snapshot, DOM rebind, and PDF export |
+| `GLOSSARY.md` | Domain terms |
