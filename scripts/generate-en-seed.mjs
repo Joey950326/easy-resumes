@@ -73,6 +73,11 @@ const pairs = [
   ["开始年月 - 结束年月", "Start – End"],
   ["手机", "Phone"],
   ["邮箱", "Email"],
+  ["上海", "SHANGHAI"],
+  ["学士", "Bachelor's"],
+  ["大学名称  计算机科学与技术", "University Name — Computer Science"],
+  ["后端与工程", "Backend & Engineering"],
+  ["其他：Docker、Git、CI/CD、RESTful API", "Other: Docker, Git, CI/CD, RESTful API"],
 ];
 
 for (const [from, to] of pairs) {

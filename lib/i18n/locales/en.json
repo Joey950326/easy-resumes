@@ -20,6 +20,8 @@
     "localeZh": "中文"
   },
   "editor": {
+    "title": "Résumé editor",
+    "backHome": "Back to home",
     "loading": "Loading editor…",
     "loadingResume": "Loading résumé…"
   },

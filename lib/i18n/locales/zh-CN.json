@@ -20,6 +20,8 @@
     "localeZh": "中文"
   },
   "editor": {
+    "title": "简历编辑器",
+    "backHome": "返回首页",
     "loading": "正在加载编辑器…",
     "loadingResume": "正在加载简历模板…"
   },
