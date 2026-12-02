@@ -14,6 +14,10 @@ Five canonical triage roles map 1:1 to strings used in issue `Status:` lines. Se
 
 Single-context layout: `GLOSSARY.md` at the repo root and ADRs under `docs/adr/`. See `docs/agents/domain.md`.
 
+### Git commit messages
+
+When drafting commit messages for this repo, use **only a single subject line** (one heading). Do not add a body, bullet list, or step-by-step list of what changed. State the **why or outcome** in one concise sentence; leave implementation detail to the diff.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
