@@ -1,10 +1,14 @@
 /** Legacy DOM ensure/rebind helpers (ported from index.html) for snapshot apply. */
 
+import Sortable from "sortablejs";
+
 import { profilePhotoFileSizeError } from "@/lib/resume/constants";
+import { JOB_DRAG_GRIP_ICON } from "@/lib/resume/job-drag-grip-icon";
 import {
   normalizeResumeEditorChrome,
   resumeAddButtonClass,
   resumeDestroyButtonClass,
+  resumeDragHandleClass,
   resumeEditUrlButtonClass,
 } from "@/lib/resume/resume-editor-button";
 import { appAlert } from "@/lib/ui/app-messages";
@@ -17,6 +21,10 @@ const DELETE_MINUS_ICON =
 
 const DELETE_JOB_X_ICON =
   '<svg class="delete-job-x-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.25"/><path d="M5.5 5.5l5 5M10.5 5.5l-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+
+const EXPERIENCE_DRAG_TITLE = "拖动调整工作经历顺序";
+
+let experienceSortable: Sortable | null = null;
 
 /** Color emoji, same rendering path as the phone icon. SVG busts sit high in the PDF raster. */
 const EMPLOYMENT_STATUS_ICON = "💼";
@@ -344,6 +352,42 @@ function ensureExperienceDeleteHints(): void {
   });
 }
 
+function bindExperienceDragHandle(handle: HTMLButtonElement): void {
+  handle.className = resumeDragHandleClass();
+  handle.title = EXPERIENCE_DRAG_TITLE;
+  handle.setAttribute("aria-label", EXPERIENCE_DRAG_TITLE);
+  if (!handle.querySelector("svg")) {
+    handle.innerHTML = JOB_DRAG_GRIP_ICON;
+  }
+}
+
+function ensureExperienceDragHandles(): void {
+  document.querySelectorAll("#experience-list .job-item").forEach((item) => {
+    let handle = item.querySelector(".job-drag-handle") as HTMLButtonElement | null;
+    if (!handle) {
+      handle = document.createElement("button");
+      handle.type = "button";
+      item.insertBefore(handle, item.firstChild);
+    }
+    bindExperienceDragHandle(handle);
+  });
+}
+
+function bindExperienceSortable(): void {
+  const list = document.getElementById("experience-list");
+  if (!list) return;
+  if (experienceSortable) {
+    experienceSortable.destroy();
+    experienceSortable = null;
+  }
+  experienceSortable = Sortable.create(list, {
+    animation: 150,
+    handle: ".job-drag-handle",
+    draggable: ".job-item",
+    ghostClass: "job-item--sortable-ghost",
+  });
+}
+
 function addJobDescRow(ul: HTMLUListElement, text?: string): void {
   const li = document.createElement("li");
   li.className = "job-desc-row";
@@ -494,6 +538,7 @@ export function addExperience(): void {
   const div = document.createElement("div");
   div.className = "job-item";
   div.innerHTML = `
+    <button type="button" class="job-drag-handle row-action-hint" title="${EXPERIENCE_DRAG_TITLE}" aria-label="${EXPERIENCE_DRAG_TITLE}">${JOB_DRAG_GRIP_ICON}</button>
     <button type="button" class="delete-job-hint delete-row-hint row-action-hint" title="删除此工作经历" aria-label="删除此工作经历"></button>
     <div class="job-date-row">
       <div class="job-date" contenteditable="true">开始时间 - 结束时间</div>
@@ -513,8 +558,10 @@ export function addExperience(): void {
     <button type="button" class="add-job-desc-btn add-btn">+ 增加</button>
   `;
   list.appendChild(div);
+  ensureExperienceDragHandles();
   ensureExperienceDeleteHints();
   ensureJobDescControls();
+  bindExperienceSortable();
 }
 
 function bindDeleteSkillGroupHint(del: HTMLElement, group: Element): void {
@@ -1233,6 +1280,8 @@ export function rebindResumeAfterLoad(): void {
     initContactTagAdd();
     addLinkHints();
     ensureExperienceDeleteHints();
+    ensureExperienceDragHandles();
+    bindExperienceSortable();
     ensureJobDescControls();
     ensureSkillGroupControls();
     ensureEducationSection();

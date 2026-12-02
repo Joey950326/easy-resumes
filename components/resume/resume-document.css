@@ -158,6 +158,23 @@
   position: relative;
   margin-bottom: 18px;
   padding-right: 24px;
+  padding-left: 28px;
+}
+
+#resume-container .job-drag-handle {
+  position: absolute;
+  left: 0;
+  top: -14px;
+  z-index: 1;
+  cursor: grab;
+}
+
+#resume-container .job-drag-handle:active {
+  cursor: grabbing;
+}
+
+#resume-container .job-item--sortable-ghost {
+  opacity: 0.45;
 }
 
 #resume-container .delete-job-hint {
@@ -618,6 +635,7 @@
 .resume-preview-content .contact-tag-menu,
 .resume-preview-content .edit-url-hint,
 .resume-preview-content .delete-row-hint,
+.resume-preview-content .job-drag-handle,
 .resume-preview-content .delete-job-hint,
 .resume-preview-content .delete-job-date-hint,
 .resume-preview-content .delete-job-header-hint,
@@ -718,6 +736,7 @@
   #resume-container .contact-tag-menu,
   #resume-container .edit-url-hint,
   #resume-container .delete-row-hint,
+  #resume-container .job-drag-handle,
   #resume-container .delete-job-hint,
   #resume-container .delete-job-date-hint,
   #resume-container .delete-job-header-hint,

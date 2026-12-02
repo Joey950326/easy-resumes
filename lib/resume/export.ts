@@ -19,7 +19,7 @@ const PDF_CANVAS_SCALE = 2;
 const PDF_JPEG_QUALITY = 0.92;
 
 export const EDITOR_ONLY_SELECTOR =
-  ".add-btn, .add-job-desc-btn, .add-education-btn, .contact-tag-add, .contact-tag-menu, #photoInput, .edit-url-hint, .delete-row-hint, .delete-job-hint, .delete-job-date-hint, .delete-job-header-hint, .delete-job-desc-hint, .delete-skill-group-hint, .delete-education-hint, .delete-photo-hint";
+  ".add-btn, .add-job-desc-btn, .add-education-btn, .contact-tag-add, .contact-tag-menu, #photoInput, .edit-url-hint, .delete-row-hint, .job-drag-handle, .delete-job-hint, .delete-job-date-hint, .delete-job-header-hint, .delete-job-desc-hint, .delete-skill-group-hint, .delete-education-hint, .delete-photo-hint";
 
 export function stripResumeEditorUI(root: ParentNode | null | undefined): void {
   if (!root || !("querySelectorAll" in root)) return;
