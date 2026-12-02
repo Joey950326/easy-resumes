@@ -23,8 +23,10 @@ const DELETE_JOB_X_ICON =
   '<svg class="delete-job-x-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.25"/><path d="M5.5 5.5l5 5M10.5 5.5l-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
 
 const EXPERIENCE_DRAG_TITLE = "拖动调整工作经历顺序";
+const SKILL_GROUP_DRAG_TITLE = "拖动调整专业模块顺序";
 
 let experienceSortable: Sortable | null = null;
+let skillGroupsSortable: Sortable | null = null;
 
 /** Color emoji, same rendering path as the phone icon. SVG busts sit high in the PDF raster. */
 const EMPLOYMENT_STATUS_ICON = "💼";
@@ -352,11 +354,15 @@ function ensureExperienceDeleteHints(): void {
   });
 }
 
-function bindExperienceDragHandle(handle: HTMLButtonElement): void {
+function bindReorderDragHandle(handle: HTMLButtonElement, title: string): void {
   handle.className = resumeDragHandleClass();
-  handle.title = EXPERIENCE_DRAG_TITLE;
-  handle.setAttribute("aria-label", EXPERIENCE_DRAG_TITLE);
+  handle.title = title;
+  handle.setAttribute("aria-label", title);
   handle.innerHTML = JOB_DRAG_SORT_ICON;
+}
+
+function bindExperienceDragHandle(handle: HTMLButtonElement): void {
+  bindReorderDragHandle(handle, EXPERIENCE_DRAG_TITLE);
 }
 
 function ensureExperienceDragHandles(): void {
@@ -680,25 +686,79 @@ function migrateLegacySkills(): void {
 
 function ensureSkillGroupHeader(group: Element): void {
   let header = group.querySelector(":scope > .skill-group-header");
-  let major = group.querySelector(".skill-major");
-  const del = group.querySelector(".delete-skill-group-hint");
-  if (!major || !del) return;
+  const major = group.querySelector(".skill-major");
+  if (!major) return;
 
   if (!header) {
     header = document.createElement("div");
     header.className = "skill-group-header";
-    group.insertBefore(header, group.firstChild);
+    const anchor = group.querySelector("ul.job-desc-list, .add-job-desc-btn");
+    if (anchor) group.insertBefore(header, anchor);
+    else group.appendChild(header);
   }
 
   if (major.parentElement !== header) {
     header.appendChild(major);
   }
-  if (del.parentElement !== header) {
-    header.appendChild(del);
+}
+
+function bindSkillGroupDragHandle(handle: HTMLButtonElement): void {
+  bindReorderDragHandle(handle, SKILL_GROUP_DRAG_TITLE);
+}
+
+function ensureSkillGroupDragHandles(): void {
+  document.querySelectorAll("#skill-groups .skill-group").forEach((group) => {
+    let handle = group.querySelector(":scope > .job-drag-handle") as HTMLButtonElement | null;
+    if (!handle) {
+      handle = document.createElement("button");
+      handle.type = "button";
+      group.insertBefore(handle, group.firstChild);
+    }
+    bindSkillGroupDragHandle(handle);
+  });
+}
+
+function ensureSkillGroupBlockDeleteHints(): void {
+  document.querySelectorAll("#skill-groups .skill-group").forEach((group) => {
+    let del = group.querySelector(":scope > .delete-skill-group-hint") as HTMLButtonElement | null;
+    if (!del) {
+      const inHeader = group.querySelector(
+        ".skill-group-header .delete-skill-group-hint",
+      ) as HTMLButtonElement | null;
+      del =
+        inHeader ??
+        (() => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          return btn;
+        })();
+    }
+    del.className = resumeDestroyButtonClass("delete-skill-group-hint");
+    const handle = group.querySelector(":scope > .job-drag-handle");
+    if (handle) {
+      if (del.previousElementSibling !== handle) {
+        handle.insertAdjacentElement("afterend", del);
+      }
+    } else if (del.parentElement !== group) {
+      group.insertBefore(del, group.firstChild);
+    }
+    bindDeleteSkillGroupHint(del, group);
+  });
+}
+
+function bindSkillGroupsSortable(): void {
+  const list = document.getElementById("skill-groups");
+  if (!list) return;
+  if (skillGroupsSortable) {
+    skillGroupsSortable.destroy();
+    skillGroupsSortable = null;
   }
-  if (header.firstChild !== major) {
-    header.insertBefore(major, del);
-  }
+  skillGroupsSortable = Sortable.create(list, {
+    animation: 150,
+    handle: ".job-drag-handle",
+    draggable: ".skill-group",
+    ghostClass: "skill-group--sortable-ghost",
+  });
 }
 
 function ensureSkillGroupControls(): void {
@@ -718,21 +778,19 @@ function ensureSkillGroupControls(): void {
       else group.insertBefore(major, group.firstChild);
     }
 
-    let groupDel = group.querySelector(".delete-skill-group-hint") as HTMLButtonElement | null;
-    if (!groupDel) {
-      groupDel = document.createElement("button");
-      groupDel.type = "button";
-      groupDel.className = resumeDestroyButtonClass("delete-skill-group-hint");
-      group.insertBefore(groupDel, group.firstChild);
-    }
     ensureSkillGroupHeader(group);
+  });
+  ensureSkillGroupDragHandles();
+  ensureSkillGroupBlockDeleteHints();
+  groups.querySelectorAll(".skill-group").forEach((group) => {
     ensureDescBlockControls(group, {
-      deleteGroupSelector: ".delete-skill-group-hint",
+      deleteGroupSelector: ":scope > .delete-skill-group-hint",
       onDeleteGroup: bindDeleteSkillGroupHint,
       defaultLineText: "技能描述",
       afterLineAdd: ensureSkillGroupControls,
     });
   });
+  bindSkillGroupsSortable();
   disableResumeSpellcheck();
 }
 
@@ -897,9 +955,10 @@ export function addSkillGroup(): void {
   const div = document.createElement("div");
   div.className = "skill-group";
   div.innerHTML = `
+    <button type="button" class="job-drag-handle row-action-hint" title="${SKILL_GROUP_DRAG_TITLE}" aria-label="${SKILL_GROUP_DRAG_TITLE}">${JOB_DRAG_SORT_ICON}</button>
+    <button type="button" class="delete-skill-group-hint delete-row-hint row-action-hint" title="删除此专业" aria-label="删除此专业"></button>
     <div class="skill-group-header">
       <div class="skill-major" contenteditable="true">专业名称</div>
-      <button type="button" class="delete-skill-group-hint delete-row-hint row-action-hint" title="删除此专业" aria-label="删除此专业"></button>
     </div>
     <ul class="job-desc-list">
       <li class="job-desc-row"><span class="job-desc-text" contenteditable="true">技能描述</span></li>

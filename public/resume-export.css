@@ -214,25 +214,12 @@
   align-items: center;
   gap: 6px;
   margin-bottom: 6px;
-  /* Reserve gutter so title does not run under the block-delete control */
-  padding-right: 36px;
 }
 
 #resume-container .skill-group-header .skill-major {
   flex: 1;
   min-width: 0;
   margin: 0;
-}
-
-/* Same horizontal column as .delete-job-hint (absolute right: 0 on padded .job-item) */
-#resume-container .skill-group-header .delete-skill-group-hint {
-  position: absolute;
-  top: 50%;
-  right: -24px;
-  transform: translateY(-50%);
-  flex-shrink: 0;
-  margin: 0;
-  color: #e74c3c;
 }
 
 #resume-container .job-item .delete-job-desc-hint,
@@ -417,6 +404,48 @@
   position: relative;
   margin-bottom: 12px;
   padding-right: 24px;
+  padding-top: 42px;
+}
+
+#resume-container .skill-group > .job-drag-handle,
+#resume-container .skill-group > .delete-skill-group-hint {
+  position: absolute;
+  top: 0;
+  z-index: 1;
+  box-sizing: border-box;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin: 0;
+  margin-inline-start: 0;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#resume-container .skill-group > .job-drag-handle {
+  right: 2.25rem;
+  cursor: grab;
+}
+
+#resume-container .skill-group > .job-drag-handle:active {
+  cursor: grabbing;
+}
+
+#resume-container .skill-group--sortable-ghost {
+  opacity: 0.45;
+}
+
+#resume-container .skill-group > .delete-skill-group-hint {
+  right: 0;
+  color: #e74c3c;
+}
+
+#resume-container .skill-group > .job-drag-handle .job-drag-sort-icon,
+#resume-container .skill-group > .delete-skill-group-hint .delete-job-x-icon {
+  display: block;
+  width: 14px;
+  height: 14px;
 }
 
 #resume-container .skill-major {
@@ -673,7 +702,8 @@
   display: none !important;
 }
 
-.resume-preview-content #resume-container .job-item {
+.resume-preview-content #resume-container .job-item,
+.resume-preview-content #resume-container .skill-group {
   padding-top: 0;
 }
 
@@ -761,7 +791,8 @@
     print-color-adjust: exact !important;
   }
 
-  #resume-container .job-item {
+  #resume-container .job-item,
+  #resume-container .skill-group {
     padding-top: 0 !important;
   }
 
