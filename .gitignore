@@ -17,8 +17,11 @@ Thumbs.db
 /build
 /dist
 
-# local résumé snapshots (download only; not synced per ADR-0002)
-/resume.json
+# local résumé snapshots (download / save-as only; not synced per ADR-0002)
+# Editor export: resume.json and resume-YYYYMMDDHHmmss.json (see lib/resume/constants.ts)
+resume.json
+resume-*.json
+# built templates under public/default-resume*.json remain tracked
 
 # misc
 *.pem
