@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { AppProviders } from "@/components/providers/app-providers";
 
 import "./globals.css";
+import "./marketing-doodle.css";
 
 export const metadata: Metadata = {
   title: "Easy Resumes",
