@@ -74,6 +74,7 @@
     "restoreConfirmButton": "Load",
     "defaultLoadError": "Cannot load default template. Refresh and try again.",
     "invalidSnapshot": "Invalid résumé JSON: missing html content",
+    "layoutMismatch": "This file is for the {{fileLayout}} layout. Open the editor via the matching template ({{entryLayout}}) and try again.",
     "noSavedContent": "No saved content found",
     "loadedFromStorage": "Loaded résumé from browser storage",
     "photoTooLargeTitle": "Photo too large",

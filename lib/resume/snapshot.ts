@@ -9,6 +9,12 @@ import {
 } from "@/lib/resume/constants";
 import { applyResumeSnapshotToDom, rebindResumeAfterLoad } from "@/lib/resume/dom-rebind";
 import { tApp } from "@/lib/i18n/client";
+import {
+  isResumeLayoutId,
+  readResumeLayoutFromDom,
+  SNAPSHOT_VERSION_WITH_LAYOUT,
+  type ResumeLayoutId,
+} from "@/lib/resume/layout";
 import { appAlert, appConfirm } from "@/lib/ui/app-messages";
 
 export type ResumeSnapshot = {
@@ -16,7 +22,29 @@ export type ResumeSnapshot = {
   savedAt: string | null;
   html: string;
   photo: string;
+  layoutId: ResumeLayoutId;
 };
+
+function normalizeLayoutIdFromParsed(
+  raw: unknown,
+  version: number,
+): ResumeLayoutId {
+  if (raw === undefined || raw === null) {
+    if (version < SNAPSHOT_VERSION_WITH_LAYOUT) return "two";
+    throw new Error("缺少 layoutId 字段");
+  }
+  if (typeof raw !== "string" || !isResumeLayoutId(raw)) {
+    throw new Error("无效的 layoutId");
+  }
+  return raw;
+}
+
+export function snapshotMatchesLayout(
+  snapshot: ResumeSnapshot,
+  layoutId: ResumeLayoutId,
+): boolean {
+  return snapshot.layoutId === layoutId;
+}
 
 const CHROME_LOCAL_STORAGE_BUDGET_BYTES = 5 * 1024 * 1024;
 
@@ -69,11 +97,13 @@ export function getResumeSnapshot(): ResumeSnapshot {
   const img = document.getElementById("photoImg") as HTMLImageElement | null;
   const photo = img?.src && img.src !== window.location.href ? img.src : "";
   const html = resume?.innerHTML ?? "";
+  const layoutId = readResumeLayoutFromDom(resume);
   return {
-    version: 1,
+    version: SNAPSHOT_VERSION_WITH_LAYOUT,
     savedAt: new Date().toISOString(),
     html,
     photo,
+    layoutId,
   };
 }
 
@@ -87,6 +117,7 @@ export function applyResumeSnapshot(obj: ResumeSnapshot): boolean {
     void appAlert("未找到简历编辑区");
     return false;
   }
+  resume.setAttribute("data-layout", obj.layoutId);
   applyResumeSnapshotToDom(resume, obj);
   rebindResumeAfterLoad();
   return true;
@@ -130,15 +161,17 @@ export async function saveResumeToLocalStorage(): Promise<void> {
 }
 
 export function parseResumeSnapshotJson(raw: string): ResumeSnapshot {
-  const obj = JSON.parse(raw) as ResumeSnapshot;
+  const obj = JSON.parse(raw) as Partial<ResumeSnapshot> & { html?: string };
   if (!obj || typeof obj.html !== "string") {
     throw new Error("缺少 html 字段");
   }
+  const version = typeof obj.version === "number" ? obj.version : 1;
   return {
-    version: typeof obj.version === "number" ? obj.version : 1,
+    version,
     savedAt: obj.savedAt ?? null,
     html: obj.html,
     photo: typeof obj.photo === "string" ? obj.photo : "",
+    layoutId: normalizeLayoutIdFromParsed(obj.layoutId, version),
   };
 }
 
@@ -170,15 +203,18 @@ function resolveLocaleForDefault(storage: Storage = localStorage): UiLocale {
 
 export async function fetchDefaultResumeSnapshot(
   locale?: UiLocale,
+  layoutId: ResumeLayoutId = "two",
 ): Promise<ResumeSnapshot> {
-  const path = getDefaultResumePath(locale ?? resolveLocaleForDefault());
+  const path = getDefaultResumePath(locale ?? resolveLocaleForDefault(), layoutId);
   const res = await fetch(path);
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const obj = (await res.json()) as ResumeSnapshot;
   return parseResumeSnapshotJson(JSON.stringify(obj));
 }
 
-export async function resetToDefaultResume(): Promise<boolean> {
+export async function resetToDefaultResume(
+  layoutId: ResumeLayoutId = "two",
+): Promise<boolean> {
   if (
     !(await appConfirm(tApp("messages.resetConfirm"), {
       title: tApp("messages.resetTitle"),
@@ -189,7 +225,7 @@ export async function resetToDefaultResume(): Promise<boolean> {
     return false;
   }
   try {
-    const obj = await fetchDefaultResumeSnapshot();
+    const obj = await fetchDefaultResumeSnapshot(undefined, layoutId);
     if (applyResumeSnapshot(obj)) {
       localStorage.removeItem(RESUME_STORAGE_KEY);
       await appAlert(tApp("messages.resetSuccess"), { title: tApp("messages.resetSuccessTitle") });

@@ -16,15 +16,17 @@ import {
   parseTemplateSkin,
   templateSkinNameKey,
 } from "@/lib/marketing/template-skin";
+import { resumeLayoutFromTemplateSkin } from "@/lib/resume/layout";
 
 export function EditorPageClient() {
   const { t } = useTranslation("app");
   const searchParams = useSearchParams();
   const skin = parseTemplateSkin(searchParams.get("skin"));
   const templateName = t(templateSkinNameKey(skin));
+  const entryLayoutId = resumeLayoutFromTemplateSkin(skin);
 
   return (
-    <ResumeEditorProvider>
+    <ResumeEditorProvider entryLayoutId={entryLayoutId}>
       <ResumePrintLayout />
       <div className="marketing-app editor-shell-doodle">
         <header className="editor-topbar resume-editor-chrome">

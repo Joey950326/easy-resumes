@@ -1,4 +1,4 @@
-/* Generated from components/resume/resume-document.css — PDF/preview sandbox (no Tailwind lab/oklch). */
+/* Generated from components/resume/resume-document.css (+ classic) — PDF/preview sandbox (no Tailwind lab/oklch). */
 /* Ported from legacy index.html — Resume document only (no toolbar/preview). */
 
 #resume-container {
@@ -865,4 +865,109 @@
     text-decoration: underline !important;
     pointer-events: auto !important;
   }
+}
+/* Classic single-column resume layout — scoped to data-layout=classic only. */
+
+#resume-container #resume[data-layout="classic"] {
+  display: flex;
+  flex-direction: column;
+  grid-template-columns: unset;
+  min-height: auto;
+}
+
+#resume-container #resume[data-layout="classic"] .main-content {
+  grid-column: unset;
+  padding: 36px 44px 20px;
+}
+
+#resume-container #resume[data-layout="classic"] .sidebar {
+  grid-column: unset;
+  grid-row: unset;
+  width: 100%;
+  color: #333;
+  background: #fff !important;
+  padding: 8px 44px 36px;
+  border-top: 1px solid #e8e8e8;
+  box-sizing: border-box;
+}
+
+#resume-container #resume[data-layout="classic"] .sidebar h3 {
+  color: #1a1a1a;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border-bottom: 2px solid #1a1a1a;
+  padding-bottom: 6px;
+  margin-bottom: 12px;
+}
+
+#resume-container #resume[data-layout="classic"] .sidebar-info-row {
+  color: #333;
+}
+
+#resume-container #resume[data-layout="classic"] .sidebar .sidebar-info-body {
+  color: #333;
+}
+
+#resume-container #resume[data-layout="classic"] .sidebar-info-icon {
+  opacity: 0.92;
+  color: #374151;
+}
+
+#resume-container #resume[data-layout="classic"] .sidebar a.contact-link {
+  color: #1e5a8e;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+#resume-container #resume[data-layout="classic"] .sidebar a.contact-link:hover {
+  color: #0f3d62;
+  text-decoration: underline;
+}
+
+#resume-container #resume[data-layout="classic"] .sidebar a.contact-link.contact-link-editing-url {
+  color: #111827;
+  outline-color: #64748b;
+  background: #f1f5f9;
+}
+
+#resume-container #resume[data-layout="classic"] .sidebar .resume-editor-btn--sidebar {
+  border-color: #94a3b8;
+  color: #334155;
+  background-color: #f8fafc;
+}
+
+#resume-container #resume[data-layout="classic"] .sidebar .resume-editor-btn--sidebar:hover {
+  border-color: #64748b;
+  color: #0f172a;
+  background-color: #e2e8f0;
+}
+
+#resume-container #resume[data-layout="classic"] .sidebar .edu-title,
+#resume-container #resume[data-layout="classic"] .sidebar .edu-school {
+  color: #1f2937;
+}
+
+#resume-container #resume[data-layout="classic"] .edu-period {
+  color: #666 !important;
+}
+
+#resume-container #resume[data-layout="classic"] .section-title {
+  border-bottom: 2px solid #222;
+  color: #111;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+#resume-container #resume[data-layout="classic"] .header-row .name {
+  font-size: 28px;
+  font-weight: 700;
+  color: #111;
+}
+
+#resume-container #resume[data-layout="classic"] .self-introduction {
+  border-left: 3px solid #ddd;
+  padding-left: 14px;
+  color: #555;
 }

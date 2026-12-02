@@ -34,6 +34,13 @@ describe("getDefaultResumePath", () => {
   it("maps zh-CN to Chinese default", () => {
     expect(getDefaultResumePath("zh-CN")).toBe("/default-resume.zh-CN.json");
   });
+
+  it("maps classic layout to classic defaults", () => {
+    expect(getDefaultResumePath("en", "classic")).toBe("/default-resume.classic.json");
+    expect(getDefaultResumePath("zh-CN", "classic")).toBe(
+      "/default-resume.classic.zh-CN.json",
+    );
+  });
 });
 
 describe("ui locale migration", () => {

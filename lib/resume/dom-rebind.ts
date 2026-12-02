@@ -138,7 +138,8 @@ function disableResumeSpellcheck(): void {
 }
 
 function ensureSidebarBackground(resume: HTMLElement | null): void {
-  if (!resume || resume.querySelector(".resume-sidebar-bg")) return;
+  if (!resume || resume.getAttribute("data-layout") === "classic") return;
+  if (resume.querySelector(".resume-sidebar-bg")) return;
   const bg = document.createElement("div");
   bg.className = "resume-sidebar-bg";
   bg.setAttribute("aria-hidden", "true");

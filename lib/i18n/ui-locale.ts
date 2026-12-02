@@ -1,4 +1,5 @@
 import { RESUME_STORAGE_KEY } from "@/lib/resume/constants";
+import type { ResumeLayoutId } from "@/lib/resume/layout";
 
 export const UI_LOCALE_STORAGE_KEY = "uiLocale";
 
@@ -11,12 +12,19 @@ export const DEFAULT_UI_LOCALE: UiLocale = "en";
 
 export const DEFAULT_RESUME_JSON_PATH_EN = "/default-resume.json";
 export const DEFAULT_RESUME_JSON_PATH_ZH = "/default-resume.zh-CN.json";
+export const DEFAULT_RESUME_CLASSIC_JSON_PATH_EN = "/default-resume.classic.json";
+export const DEFAULT_RESUME_CLASSIC_JSON_PATH_ZH = "/default-resume.classic.zh-CN.json";
 
 export function isUiLocale(value: string): value is UiLocale {
   return value === "en" || value === "zh-CN";
 }
 
-export function getDefaultResumePath(locale: UiLocale): string {
+export function getDefaultResumePath(locale: UiLocale, layoutId: ResumeLayoutId = "two"): string {
+  if (layoutId === "classic") {
+    return locale === "zh-CN"
+      ? DEFAULT_RESUME_CLASSIC_JSON_PATH_ZH
+      : DEFAULT_RESUME_CLASSIC_JSON_PATH_EN;
+  }
   return locale === "zh-CN" ? DEFAULT_RESUME_JSON_PATH_ZH : DEFAULT_RESUME_JSON_PATH_EN;
 }
 

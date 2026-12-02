@@ -48,7 +48,8 @@ export function stripResumeEditorUI(root: ParentNode | null | undefined): void {
 }
 
 export function ensureSidebarBackground(resume: HTMLElement | null): void {
-  if (!resume || resume.querySelector(".resume-sidebar-bg")) return;
+  if (!resume || resume.getAttribute("data-layout") === "classic") return;
+  if (resume.querySelector(".resume-sidebar-bg")) return;
   const bg = document.createElement("div");
   bg.className = "resume-sidebar-bg";
   bg.setAttribute("aria-hidden", "true");
@@ -76,6 +77,17 @@ function syncSidebarBackgroundForExport(clonedDoc: Document): void {
   const container = clonedDoc.getElementById("resume-container");
   const main = resume?.querySelector(".main-content") ?? null;
   if (!resume || !main) return;
+
+  if (resume.getAttribute("data-layout") === "classic") {
+    const totalH = resolvePrintDocumentHeight(main, resume, container);
+    const heightPx = `${totalH}px`;
+    resume.style.setProperty("min-height", heightPx, "important");
+    resume.style.setProperty("height", "auto", "important");
+    if (container) {
+      container.style.setProperty("min-height", heightPx, "important");
+    }
+    return;
+  }
 
   ensureSidebarBackground(resume);
   const bg = resume.querySelector(".resume-sidebar-bg");

@@ -74,6 +74,7 @@
     "restoreConfirmButton": "加载",
     "defaultLoadError": "无法加载默认模板，请刷新页面重试",
     "invalidSnapshot": "无效的简历 JSON：缺少 html 内容",
+    "layoutMismatch": "该简历属于「{{fileLayout}}」版式，请从首页对应的「{{entryLayout}}」模板进入编辑器后再加载。",
     "noSavedContent": "没有找到已保存的内容",
     "loadedFromStorage": "已加载浏览器本地存储中的简历",
     "photoTooLargeTitle": "头像过大",

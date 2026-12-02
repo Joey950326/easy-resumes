@@ -23,7 +23,7 @@ export function EditorToolbar() {
   const { t } = useTranslation("app");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
-  const { applyLoadedSnapshot } = useResumeEditorShell();
+  const { applyLoadedSnapshot, entryLayoutId } = useResumeEditorShell();
 
   function handleSave() {
     void saveResumeToLocalStorage();
@@ -42,7 +42,7 @@ export function EditorToolbar() {
       void (async () => {
         try {
           const obj = parseResumeSnapshotJson(raw);
-          applyLoadedSnapshot(obj);
+          if (!applyLoadedSnapshot(obj)) return;
           const persist = tryPersistResumeSnapshotToLocalStorage(obj);
           if (persist.ok) {
             await appAlert(t("messages.loadedFromFile"), { title: t("messages.loadSuccess") });
@@ -83,8 +83,8 @@ export function EditorToolbar() {
       return;
     }
     try {
-      const obj = await fetchDefaultResumeSnapshot();
-      applyLoadedSnapshot(obj);
+      const obj = await fetchDefaultResumeSnapshot(undefined, entryLayoutId);
+      if (!applyLoadedSnapshot(obj)) return;
       localStorage.removeItem(RESUME_STORAGE_KEY);
       await appAlert(t("messages.resetSuccess"), { title: t("messages.resetSuccessTitle") });
     } catch (err) {

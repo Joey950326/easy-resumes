@@ -12,17 +12,21 @@ import {
 import { useTranslation } from "react-i18next";
 
 import "@/components/resume/resume-document.css";
+import "@/components/resume/resume-document-classic.css";
 import { RESUME_STORAGE_KEY } from "@/lib/resume/constants";
+import type { ResumeLayoutId } from "@/lib/resume/layout";
 import {
   applyResumeSnapshot,
   fetchDefaultResumeSnapshot,
   parseResumeSnapshotJson,
+  snapshotMatchesLayout,
   type ResumeSnapshot,
 } from "@/lib/resume/snapshot";
 import { appAlert, appConfirm } from "@/lib/ui/app-messages";
 
 type ResumeEditorContextValue = {
-  applyLoadedSnapshot: (snapshot: ResumeSnapshot) => void;
+  applyLoadedSnapshot: (snapshot: ResumeSnapshot) => boolean;
+  entryLayoutId: ResumeLayoutId;
   isSnapshotMode: boolean;
   loadedSnapshot: ResumeSnapshot | null;
   mountKey: number;
@@ -48,7 +52,7 @@ function SnapshotResumeMount({
   const appliedRef = useRef<string | null>(null);
 
   useEffect(() => {
-    const signature = `${mountKey}:${snapshot.html.length}:${snapshot.photo.length}`;
+    const signature = `${mountKey}:${snapshot.html.length}:${snapshot.photo.length}:${snapshot.layoutId}`;
     if (appliedRef.current === signature) return;
     appliedRef.current = signature;
     applyResumeSnapshot(snapshot);
@@ -56,37 +60,65 @@ function SnapshotResumeMount({
 
   return (
     <div id="resume-container">
-      <div className="resume" id="resume" />
+      <div className="resume" id="resume" data-layout={snapshot.layoutId} />
     </div>
   );
 }
 
-export function ResumeEditorProvider({ children }: { children: ReactNode }) {
+export function ResumeEditorProvider({
+  children,
+  entryLayoutId,
+}: {
+  children: ReactNode;
+  entryLayoutId: ResumeLayoutId;
+}) {
   const { t } = useTranslation("app");
   const [loadedSnapshot, setLoadedSnapshot] = useState<ResumeSnapshot | null>(null);
   const [mountKey, setMountKey] = useState(0);
 
-  const applyLoadedSnapshot = useCallback((snapshot: ResumeSnapshot) => {
-    setLoadedSnapshot(snapshot);
-    setMountKey((k) => k + 1);
-  }, []);
+  const applyLoadedSnapshot = useCallback(
+    (snapshot: ResumeSnapshot): boolean => {
+      if (!snapshotMatchesLayout(snapshot, entryLayoutId)) {
+        void appAlert(
+          t("messages.layoutMismatch", {
+            fileLayout:
+              snapshot.layoutId === "classic"
+                ? t("home.templates.classic.name")
+                : t("home.templates.two.name"),
+            entryLayout:
+              entryLayoutId === "classic"
+                ? t("home.templates.classic.name")
+                : t("home.templates.two.name"),
+          }),
+        );
+        return false;
+      }
+      setLoadedSnapshot(snapshot);
+      setMountKey((k) => k + 1);
+      return true;
+    },
+    [entryLayoutId, t],
+  );
 
   useEffect(() => {
     let cancelled = false;
-    const defaultSnapshotPromise = fetchDefaultResumeSnapshot();
+    const defaultSnapshotPromise = fetchDefaultResumeSnapshot(undefined, entryLayoutId);
 
     void (async () => {
       const data = localStorage.getItem(RESUME_STORAGE_KEY);
-      if (
-        data &&
-        (await appConfirm(t("messages.restoreDraftConfirm"), {
-          title: t("messages.restoreDraftTitle"),
-          confirmLabel: t("messages.restoreConfirmButton"),
-        }))
-      ) {
+      if (data) {
         try {
-          if (!cancelled) applyLoadedSnapshot(parseResumeSnapshotJson(data));
-          return;
+          const draft = parseResumeSnapshotJson(data);
+          if (
+            snapshotMatchesLayout(draft, entryLayoutId) &&
+            (await appConfirm(t("messages.restoreDraftConfirm"), {
+              title: t("messages.restoreDraftTitle"),
+              confirmLabel: t("messages.restoreConfirmButton"),
+            }))
+          ) {
+            if (!cancelled) applyLoadedSnapshot(draft);
+            return;
+          }
         } catch {
           /* ignore corrupt draft */
         }
@@ -105,10 +137,11 @@ export function ResumeEditorProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [applyLoadedSnapshot, t]);
+  }, [applyLoadedSnapshot, entryLayoutId, t]);
 
   const value: ResumeEditorContextValue = {
     applyLoadedSnapshot,
+    entryLayoutId,
     isSnapshotMode: loadedSnapshot !== null,
     loadedSnapshot,
     mountKey,

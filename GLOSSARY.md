@@ -5,15 +5,19 @@ Browser-based resume editor: users edit a two-column **Resume document**, export
 ## Language
 
 **Resume document**:
-The printable two-column layout (main column + dark sidebar) that should stay visually aligned with the original single-page editor.
+The printable résumé inside `#resume`, including all sections the user edits. Styled per **Resume layout**; export and print use the same DOM.
 _Avoid_: Template, CV layout (use only in user-facing copy if needed)
+
+**Resume layout**:
+Identifies which résumé structure and default snapshot the editor uses. Canonical ids: `two` (dual-column product layout) and `classic` (single-column). Stored on **Resume snapshot** as `layoutId`; entry from home uses matching `skin` query. Layouts are not converted automatically; loading a snapshot with a mismatched `layoutId` is rejected.
+_Avoid_: Template (marketing), skin (URL-only without snapshot field)
 
 **Editor chrome**:
 Toolbars, dialogs, add/delete controls, and other UI that does not appear in export. May use shadcn; must be stripped before preview, print, and PDF.
 _Avoid_: Chrome (browser), shell (too vague)
 
 **Resume snapshot**:
-Persisted state as JSON: résumé markup plus optional photo Data URL. Stored only on the client (localStorage and user-chosen files); never sent to the server for storage.
+Persisted state as JSON: **layoutId**, résumé markup, and optional photo Data URL. Version 1 snapshots without `layoutId` are treated as layout `two`. Stored only on the client (localStorage and user-chosen files); never sent to the server for storage.
 _Avoid_: Resume data model (reserved for a possible future structured schema)
 
 **UI locale**:
