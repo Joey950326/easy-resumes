@@ -1,10 +1,10 @@
-# Experience item drag reorder (editor)
+# Repeatable block drag reorder (editor)
 
 Status: accepted
 
-Users need to change the order of **Experience item** blocks (工作经历) in the **Resume document** without retyping content. Order must survive save/load (**Resume snapshot** `html`), preview, and PDF export, and must not change export layout beyond reordering blocks.
+Users need to change the order of repeatable blocks in the **Resume document** without retyping content: **Experience item** (工作经历), **Skill group** (专业技能), and **Education item** (教育经历). Order must survive save/load (**Resume snapshot** `html`), preview, and PDF export, and must not change export layout beyond reordering blocks.
 
-We will reorder items in the live DOM under `#experience-list` using **SortableJS**, initialized from `rebindResumeAfterLoad()` in `lib/resume/dom-rebind.ts`. Each `.job-item` gets a drag **Editor chrome** handle (not the whole card); handles are stripped with existing `stripResumeEditorUI` / `EDITOR_ONLY_SELECTOR` rules. New items from `addExperience()` and items injected by `ensureExperienceDragHandles()` follow the same pattern as delete-hint controls.
+We reorder items in the live DOM using **SortableJS**, initialized from `rebindResumeAfterLoad()` in `lib/resume/dom-rebind.ts` on `#experience-list` (`.job-item`), `#skill-groups` (`.skill-group`), and `#education-list` (`.education-item`). Each block gets a drag **Editor chrome** handle (not the whole card); handles are stripped with existing `stripResumeEditorUI` / `EDITOR_ONLY_SELECTOR` rules. New items from `add*` helpers and items injected by `ensure*DragHandles()` follow the same pattern as delete-hint controls.
 
 **Why SortableJS on the DOM, not @dnd-kit in React:** The editor path is snapshot-driven (`ResumeEditorView` applies `innerHTML` and rebinds DOM handlers). Persistence reads `#resume` markup, and “+ 添加工作经历” appends DOM via `addExperience()`. Reordering in React state alone would diverge from saved HTML after load, add, or reset. DOM-level sort keeps a single source of truth and a minimal diff.
 
@@ -15,15 +15,15 @@ We will reorder items in the live DOM under `#experience-list` using **SortableJ
 
 **Scope (MVP)**
 
-- Reorder only top-level `.job-item` siblings inside `#experience-list`.
-- No reorder for project description lines, skill groups, education, or sidebar.
+- Top-level `.job-item` in `#experience-list`, `.skill-group` in `#skill-groups`, `.education-item` in `#education-list`.
+- No reorder for project or skill description lines, education fields within an item, or contact rows.
 - No snapshot `version` bump; order is implicit in `html`.
 - Pointer drag via handle only; full keyboard reorder deferred.
 
 **Out of scope (for this ADR)**
 
-- Unifying editor onto React-controlled lists (removing DOM `addExperience()`).
-- Drag reorder for other repeatable sections.
+- Unifying editor onto React-controlled lists (removing DOM `add*` helpers).
+- Drag reorder for contact link rows or other sidebar fields.
 
 **Consequences**
 
@@ -35,4 +35,4 @@ We will reorder items in the live DOM under `#experience-list` using **SortableJ
 
 - Drag changes on-screen order; save → reload preserves order.
 - Preview / PDF: no drag handles; order matches editor.
-- Add job, reset template, delete-last-guard behavior unchanged.
+- Add job / skill group / education, reset template, delete-last-guard behavior unchanged.

@@ -29,3 +29,7 @@ _Avoid_: Skill section, category (generic)
 
 **Experience item**:
 One job block: dates, title, company, project name, and bullet list with add/remove controls.
+
+**Education item**:
+One education block in the sidebar under 教育经历: degree title, school/major line, and period line, with add/remove controls.
+_Avoid_: Education entry, school block (ambiguous)

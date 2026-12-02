@@ -24,9 +24,11 @@ const DELETE_JOB_X_ICON =
 
 const EXPERIENCE_DRAG_TITLE = "拖动调整工作经历顺序";
 const SKILL_GROUP_DRAG_TITLE = "拖动调整专业模块顺序";
+const EDUCATION_ITEM_DRAG_TITLE = "拖动调整教育经历顺序";
 
 let experienceSortable: Sortable | null = null;
 let skillGroupsSortable: Sortable | null = null;
+let educationSortable: Sortable | null = null;
 
 /** Color emoji, same rendering path as the phone icon. SVG busts sit high in the PDF raster. */
 const EMPLOYMENT_STATUS_ICON = "💼";
@@ -854,7 +856,6 @@ function bindDeleteEducationHint(del: HTMLElement, item: Element): void {
 function ensureEducationItemHeader(item: Element): void {
   let header = item.querySelector(":scope > .education-item-header");
   let title = item.querySelector(".edu-title");
-  let del = item.querySelector(".delete-education-hint") as HTMLButtonElement | null;
 
   if (!title) {
     title = document.createElement("p");
@@ -866,37 +867,88 @@ function ensureEducationItemHeader(item: Element): void {
     else item.prepend(title);
   }
 
-  if (!del) {
-    del = document.createElement("button");
-    del.type = "button";
-    del.className = resumeDestroyButtonClass("delete-education-hint");
-    del.title = "删除此教育经历";
-    del.setAttribute("aria-label", "删除此教育经历");
-  }
-
   if (!header) {
     header = document.createElement("div");
     header.className = "education-item-header";
-    item.insertBefore(header, item.firstChild);
+    const anchor = item.querySelector(".edu-school, .edu-period");
+    if (anchor) item.insertBefore(header, anchor);
+    else item.appendChild(header);
   }
 
   if (title.parentElement !== header) {
     header.appendChild(title);
   }
-  if (del.parentElement !== header) {
-    header.appendChild(del);
-  }
-  if (header.firstChild !== title) {
-    header.insertBefore(title, del);
-  }
+}
 
-  bindDeleteEducationHint(del, item);
+function bindEducationDragHandle(handle: HTMLButtonElement): void {
+  bindReorderDragHandle(handle, EDUCATION_ITEM_DRAG_TITLE);
+}
+
+function ensureEducationDragHandles(): void {
+  document.querySelectorAll("#education-list .education-item").forEach((item) => {
+    let handle = item.querySelector(":scope > .job-drag-handle") as HTMLButtonElement | null;
+    if (!handle) {
+      handle = document.createElement("button");
+      handle.type = "button";
+      item.insertBefore(handle, item.firstChild);
+    }
+    bindEducationDragHandle(handle);
+  });
+}
+
+function ensureEducationBlockDeleteHints(): void {
+  document.querySelectorAll("#education-list .education-item").forEach((item) => {
+    let del = item.querySelector(":scope > .delete-education-hint") as HTMLButtonElement | null;
+    if (!del) {
+      const inHeader = item.querySelector(
+        ".education-item-header .delete-education-hint",
+      ) as HTMLButtonElement | null;
+      del =
+        inHeader ??
+        (() => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          return btn;
+        })();
+    }
+    del.className = resumeDestroyButtonClass("delete-education-hint");
+    const handle = item.querySelector(":scope > .job-drag-handle");
+    if (handle) {
+      if (del.previousElementSibling !== handle) {
+        handle.insertAdjacentElement("afterend", del);
+      }
+    } else if (del.parentElement !== item) {
+      item.insertBefore(del, item.firstChild);
+    }
+    bindDeleteEducationHint(del, item);
+  });
+}
+
+function bindEducationSortable(): void {
+  const list = document.getElementById("education-list");
+  if (!list) return;
+  if (educationSortable) {
+    educationSortable.destroy();
+    educationSortable = null;
+  }
+  educationSortable = Sortable.create(list, {
+    animation: 150,
+    handle: ".job-drag-handle",
+    draggable: ".education-item",
+    ghostClass: "education-item--sortable-ghost",
+  });
 }
 
 function ensureEducationItems(): void {
-  document.querySelectorAll("#education-list .education-item").forEach((item) => {
+  const list = document.getElementById("education-list");
+  if (!list) return;
+
+  list.querySelectorAll(".education-item").forEach((item) => {
     ensureEducationItemHeader(item);
   });
+  ensureEducationDragHandles();
+  ensureEducationBlockDeleteHints();
+  bindEducationSortable();
   disableResumeSpellcheck();
 }
 
@@ -906,9 +958,10 @@ export function addEducation(): void {
   const item = document.createElement("div");
   item.className = "education-item";
   item.innerHTML = `
+    <button type="button" class="job-drag-handle row-action-hint" title="${EDUCATION_ITEM_DRAG_TITLE}" aria-label="${EDUCATION_ITEM_DRAG_TITLE}">${JOB_DRAG_SORT_ICON}</button>
+    <button type="button" class="delete-education-hint delete-row-hint row-action-hint" title="删除此教育经历" aria-label="删除此教育经历"></button>
     <div class="education-item-header">
       <p class="edu-title" contenteditable="true">学历</p>
-      <button type="button" class="delete-education-hint delete-row-hint row-action-hint" title="删除此教育经历" aria-label="删除此教育经历"></button>
     </div>
     <p class="edu-school" contenteditable="true">学校名称  专业</p>
     <p class="edu-period" contenteditable="true" style="color:#ddd;">开始年月 - 结束年月</p>

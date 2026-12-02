@@ -527,7 +527,51 @@
 }
 
 #resume-container .sidebar .education-item {
+  position: relative;
   margin-bottom: 12px;
+  padding-right: 24px;
+  padding-top: 42px;
+}
+
+#resume-container .sidebar .education-item > .job-drag-handle,
+#resume-container .sidebar .education-item > .delete-education-hint {
+  position: absolute;
+  top: 0;
+  z-index: 1;
+  box-sizing: border-box;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin: 0;
+  margin-inline-start: 0;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#resume-container .sidebar .education-item > .job-drag-handle {
+  right: 2.25rem;
+  cursor: grab;
+}
+
+#resume-container .sidebar .education-item > .job-drag-handle:active {
+  cursor: grabbing;
+}
+
+#resume-container .sidebar .education-item--sortable-ghost {
+  opacity: 0.45;
+}
+
+#resume-container .sidebar .education-item > .delete-education-hint {
+  right: 0;
+  color: #e74c3c;
+}
+
+#resume-container .sidebar .education-item > .job-drag-handle .job-drag-sort-icon,
+#resume-container .sidebar .education-item > .delete-education-hint .delete-job-x-icon {
+  display: block;
+  width: 14px;
+  height: 14px;
 }
 
 #resume-container .sidebar .education-item:first-child .education-item-header .edu-title {
@@ -543,20 +587,8 @@
 #resume-container .sidebar .education-item-header .edu-title {
   flex: 1;
   min-width: 0;
-  margin-top: 10px;
-  margin-bottom: 0;
-}
-
-#resume-container .sidebar .education-item-header .delete-education-hint {
-  flex-shrink: 0;
-  align-self: center;
-  margin-left: auto;
-  margin-top: 10px;
-  color: #e74c3c;
-}
-
-#resume-container .sidebar .education-item:first-child .education-item-header .delete-education-hint {
   margin-top: 0;
+  margin-bottom: 0;
 }
 
 #resume-container .sidebar .edu-school {
@@ -703,7 +735,8 @@
 }
 
 .resume-preview-content #resume-container .job-item,
-.resume-preview-content #resume-container .skill-group {
+.resume-preview-content #resume-container .skill-group,
+.resume-preview-content #resume-container .sidebar .education-item {
   padding-top: 0;
 }
 
@@ -792,7 +825,8 @@
   }
 
   #resume-container .job-item,
-  #resume-container .skill-group {
+  #resume-container .skill-group,
+  #resume-container .sidebar .education-item {
     padding-top: 0 !important;
   }
 
