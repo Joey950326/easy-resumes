@@ -14,6 +14,8 @@
     "freeTag": "Free",
     "proTag": "Pro",
     "lockedLabel": "Locked",
+    "proComingSoonTitle": "Coming soon",
+    "proComingSoonBody": "The creative template is not available yet. Use the free dual-column template to edit your résumé.",
     "enterEditor": "Open editor",
     "openEditor": "Open editor",
     "templates": {

@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import { LocalePill } from "@/components/marketing/locale-pill";
 import { MarketingBrand } from "@/components/marketing/marketing-brand";
+import { MarketingToastHost } from "@/components/marketing/marketing-toast-host";
 import { TemplateGrid } from "@/components/marketing/template-grid";
 
 export function HomePageClient() {
@@ -25,6 +26,7 @@ export function HomePageClient() {
         </div>
         <TemplateGrid />
       </main>
+      <MarketingToastHost />
     </div>
   );
 }

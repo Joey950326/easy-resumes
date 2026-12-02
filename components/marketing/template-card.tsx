@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import Link from "next/link";
 
 import { preloadEditorRoute } from "@/components/navigation/editor-entry-link";
+import { showMarketingToast } from "@/lib/ui/marketing-toast";
 import { TemplatePreviewSheet } from "@/components/marketing/template-preview-sheet";
 import {
   editorHrefForSkin,
@@ -50,15 +51,8 @@ export function TemplateCard({ meta }: TemplateCardProps) {
     </span>
   );
 
-  return (
-    <Link
-      href={editorHrefForSkin(skin)}
-      className={`${className} block w-full no-underline`}
-      aria-label={name}
-      prefetch
-      onMouseEnter={preloadEditorRoute}
-      onFocus={preloadEditorRoute}
-    >
+  const inner = (
+    <>
       <div className="template-preview">
         {proDisplay ? (
           <span className="lock-badge">
@@ -81,6 +75,37 @@ export function TemplateCard({ meta }: TemplateCardProps) {
         <p>{desc}</p>
         {cta}
       </div>
+    </>
+  );
+
+  if (proDisplay) {
+    return (
+      <button
+        type="button"
+        className={className}
+        aria-label={name}
+        onClick={() =>
+          showMarketingToast({
+            title: t("home.proComingSoonTitle"),
+            body: t("home.proComingSoonBody"),
+          })
+        }
+      >
+        {inner}
+      </button>
+    );
+  }
+
+  return (
+    <Link
+      href={editorHrefForSkin(skin)}
+      className={`${className} block w-full no-underline`}
+      aria-label={name}
+      prefetch
+      onMouseEnter={preloadEditorRoute}
+      onFocus={preloadEditorRoute}
+    >
+      {inner}
     </Link>
   );
 }
